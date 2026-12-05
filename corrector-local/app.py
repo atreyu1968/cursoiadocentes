@@ -134,10 +134,26 @@ class App:
         if path:self.guard(lambda:self.db.report(self.p,path))
     def roster(self):
         def run():
-            path=filedialog.askopenfilename(filetypes=[('CSV','*.csv')]);
+            path=filedialog.askopenfilename(filetypes=[('CSV','*.csv')])
             if not path:return
-            if not messagebox.askyesno('Censo privado','¿Importar o actualizar nombres por código? Los nombres quedan exclusivamente en tu base local.'):return
-            n=bulk.roster_csv(self.db,path);self.refresh();self.select();messagebox.showinfo('Censo',f'{n} nombres importados o actualizados.')
+            mode,rows=bulk.read_roster_csv(path)
+            if mode=='explicit':
+                if not messagebox.askyesno('Censo privado','¿Importar o actualizar nombres por código? Revisa que ningún código corresponda a otra persona. Los datos quedan en el ordenador.'):return
+                n=bulk.roster(self.db,rows);self.refresh();self.select();messagebox.showinfo('Censo',f'{n} nombres importados o actualizados.')
+                return
+            plan=bulk.plan_roster(self.db,rows)
+            w=tk.Toplevel(self.root);w.title('Asignación automática de proyectos');w.geometry('770x560');w.transient(self.root);w.grab_set()
+            n=sum(new for _,_,new in plan)
+            ttk.Label(w,text=f'{n} códigos nuevos · {len(plan)-n} conservados. Revisa los nombres y los posibles cambios de identidad. No se eliminan participantes ausentes ni se reasignan códigos con entregas.',wraplength=730,padding=10).pack(fill='x')
+            t=self.text(w);self.fill(t,'\n'.join(f'{p} · {name} · {"Nuevo" if new else "Conservado"}' for p,name,new in plan))
+            def confirm():
+                count=bulk.apply_roster_plan(self.db,rows,plan);w.destroy();self.refresh();self.select()
+                messagebox.showinfo('Censo',f'{count} nuevos códigos asignados; {len(plan)-count} conservados.')
+                if messagebox.askyesno('Listado privado','¿Guardar el listado completo de códigos y nombres para comunicar cada código individualmente?'):
+                    dest=filedialog.asksaveasfilename(defaultextension='.csv',initialfile='censo_privado_codigos.csv',filetypes=[('CSV','*.csv')])
+                    if dest:bulk.export_roster(self.db,dest)
+            ttk.Button(w,text='Confirmar asignación',command=lambda:self.guard(confirm)).pack(pady=5)
+            ttk.Button(w,text='Cancelar',command=w.destroy).pack(pady=5)
         self.guard(run)
     def export_feedback(self):
         def run():

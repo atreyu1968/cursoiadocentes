@@ -13,6 +13,26 @@ class BulkTest(unittest.TestCase):
         self.assertEqual(bulk.roster(self.db,[{'Proyecto':'P01','Nombre':'Docente ficticio'}]),1)
         with self.assertRaises(ValueError):bulk.roster(self.db,[{'Proyecto':'P01','Nombre':'Otro'},{'Proyecto':'P01','Nombre':'Duplicado'}])
         self.assertEqual(self.db.name('P01'),'Docente ficticio')
+    def test_auto_roster_stable(self):
+        p=self.root/'censo.csv';p.write_text('Nombre;Apellidos\nZoe;Docente\nAna;Docente\n',encoding='utf-8')
+        mode,names=bulk.read_roster_csv(p);self.assertEqual(mode,'auto')
+        plan=bulk.plan_roster(self.db,names);self.assertEqual(plan,[('P01','Ana Docente',True),('P02','Zoe Docente',True)])
+        self.assertEqual(bulk.apply_roster_plan(self.db,names,plan),2)
+        p.write_text('Nombre y apellidos\nZoe Docente\nAna Docente\nBerta Docente\n',encoding='utf-8')
+        self.assertEqual(bulk.roster_csv(self.db,p),1)
+        self.assertEqual(self.db.name('P01'),'Ana Docente');self.assertEqual(self.db.name('P02'),'Zoe Docente');self.assertEqual(self.db.name('P03'),'Berta Docente')
+        out=self.root/'privado.csv';bulk.export_roster(self.db,out);self.assertIn('P03;Berta Docente',out.read_text(encoding='utf-8-sig'))
+    def test_auto_roster_rejects_duplicate_capacity(self):
+        with self.assertRaises(ValueError):bulk.plan_roster(self.db,['Ana Docente',' ANA   DOCENTE '])
+        with self.assertRaises(ValueError):bulk.plan_roster(self.db,[f'Docente {i}' for i in range(61)])
+        self.assertEqual(self.db.c.execute('SELECT count(*) FROM roster').fetchone()[0],0)
+    def test_auto_roster_reserves_submissions_and_stale_preview(self):
+        self.db.import_state(sample())
+        plan=bulk.plan_roster(self.db,['Docente ficticio'])
+        self.assertEqual(plan,[('P02','Docente ficticio',True)])
+        bulk.roster(self.db,[{'Proyecto':'P02','Nombre':'Otro docente'}])
+        with self.assertRaises(ValueError):bulk.apply_roster_plan(self.db,['Docente ficticio'],plan)
+        self.assertEqual(self.db.name('P02'),'Otro docente');self.assertEqual(self.db.name('P01'),'')
     def test_zip_folder_docs(self):
         pdf=self.root/'anexo.pdf';c=canvas.Canvas(str(pdf));c.drawString(72,720,'Prueba ficticia');c.save();z=self.root/'moodle.zip'
         with zipfile.ZipFile(z,'w') as f:f.writestr('Participante A/entrega.json',json.dumps(sample()));f.write(pdf,'Participante A/anexo.pdf');f.writestr('Participante B/entrega.json',json.dumps(sample(3,'P02')))

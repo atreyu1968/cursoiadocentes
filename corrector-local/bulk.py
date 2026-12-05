@@ -19,10 +19,94 @@ def roster(store, rows):
         store.c.executemany('INSERT INTO roster(project,name) VALUES(?,?) ON CONFLICT(project) DO UPDATE SET name=excluded.name',cleaned)
     return len(cleaned)
 
-def roster_csv(store,path):
+def _name_key(value):
+    import unicodedata
+    return ' '.join(unicodedata.normalize('NFKC',value).casefold().split())
+
+def _header(value):
+    import unicodedata
+    return ''.join(c for c in unicodedata.normalize('NFKD',_name_key(value)) if not unicodedata.combining(c))
+
+def read_roster_csv(path):
     raw=Path(path).read_bytes()
     if len(raw)>100000:raise ValueError('CSV demasiado grande.')
-    return roster(store,csv.DictReader(io.StringIO(raw.decode('utf-8-sig')),delimiter=';'))
+    try: content=raw.decode('utf-8-sig')
+    except UnicodeDecodeError: content=raw.decode('cp1252')
+    if not content.strip():raise ValueError('CSV vacío.')
+    first=content.splitlines()[0]
+    sep=max((';',',','\t'),key=first.count)
+    reader=csv.DictReader(io.StringIO(content),delimiter=sep)
+    headers={}
+    for h in reader.fieldnames or []:
+        k=_header(h)
+        if k in headers:raise ValueError('Encabezados duplicados en el CSV.')
+        headers[k]=h
+    rows=list(reader)
+    if any(None in r for r in rows):raise ValueError('CSV con columnas inconsistentes.')
+    def col(*options):
+        return next((headers[k] for k in options if k in headers),None)
+    if col('proyecto'):
+        if not col('nombre'):raise ValueError('La plantilla por código requiere Proyecto y Nombre.')
+        return 'explicit',[{'Proyecto':r.get(col('proyecto')) or '', 'Nombre':r.get(col('nombre')) or ''} for r in rows]
+    full=col('nombre y apellidos','nombre completo','nombre(s) y apellido(s)','full name','fullname','participante','apellidos y nombre')
+    given=col('nombre','nombres','nombre(s)','first name','firstname')
+    family=col('apellidos','apellido','apellido(s)','last name','lastname','surname')
+    if not (full or given):raise ValueError('No se encuentra una columna de nombre. Usa Nombre y apellidos, o Nombre y Apellidos en dos columnas.')
+    names=[]
+    for r in rows:
+        if not any((v or '').strip() for v in r.values()):continue
+        name=(r.get(full) or '') if full else ' '.join((r.get(k) or '').strip() for k in (given,family) if k)
+        name=' '.join(name.split())
+        if not name or len(name)>200:raise ValueError('Hay un nombre vacío o demasiado largo.')
+        names.append(name)
+    return 'auto',names
+
+def plan_roster(store,names):
+    if not names:raise ValueError('Censo vacío.')
+    names=[' '.join(str(n).split()) for n in names]
+    keys=[_name_key(n) for n in names]
+    if any(not n or len(n)>200 for n in names) or len(set(keys))!=len(keys):raise ValueError('Nombres vacíos, demasiado largos o duplicados. Resuelve los homónimos mediante la plantilla por código.')
+    existing={}
+    used=set()
+    for r in store.c.execute('SELECT project,name FROM roster'):
+        used.add(r['project'])
+        k=_name_key(r['name'])
+        if k in existing:raise ValueError('Existen homónimos en el censo anterior. Usa la plantilla por código para evitar confusiones.')
+        existing[k]=(r['project'],r['name'])
+    # An unassigned code with submissions cannot be automatically attributed.
+    used.update(r[0] for r in store.c.execute('SELECT DISTINCT project FROM versions'))
+    available=iter(p for p in CODES if p not in used)
+    plan=[]
+    for name,k in sorted(zip(names,keys),key=lambda pair:pair[1]):
+        if k in existing:
+            p,old=existing[k];plan.append((p,old,False))
+        else:
+            p=next(available,None)
+            if p is None:raise ValueError('No hay códigos libres suficientes (máximo 60). No se ha modificado el censo.')
+            plan.append((p,name,True))
+    return sorted(plan,key=lambda r:r[0])
+
+def apply_roster_plan(store,names,preview):
+    # Recheck the complete mapping under a write transaction; never overwrite existing names.
+    with store.c:
+        store.c.execute('BEGIN IMMEDIATE')
+        if plan_roster(store,names)!=preview:raise ValueError('El censo cambió desde la vista previa. Vuelve a importarlo.')
+        store.c.executemany('INSERT INTO roster(project,name) VALUES(?,?)',[(p,n) for p,n,new in preview if new])
+    return sum(new for _,_,new in preview)
+
+def export_roster(store,path):
+    def safe(v):return "'"+v if v.startswith(('=','+','-','@','\t','\r','\n')) else v
+    dest=Path(path)
+    if dest.resolve()==store.path.resolve():raise ValueError('El destino no puede ser la base de datos.')
+    with dest.open('w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f,delimiter=';');w.writerow(['Proyecto','Nombre'])
+        w.writerows((r['project'],safe(r['name'])) for r in store.c.execute('SELECT project,name FROM roster ORDER BY project'))
+
+def roster_csv(store,path):
+    mode,rows=read_roster_csv(path)
+    if mode=='explicit':return roster(store,rows)
+    plan=plan_roster(store,rows)
+    return apply_roster_plan(store,rows,plan)
 
 def scan(source):
     """Return groups in memory, without trusting Moodle folder names as identity."""
