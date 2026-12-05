@@ -27,7 +27,7 @@ class BatchUI:
     def preview(self,event=None):
         vid=self.selected()
         if vid is None:self.app.fill(self.text,'Selecciona una entrega para revisar sus evidencias.');return
-        r=self.rows[vid];s=json.loads(r['state']);text=f"{r['project']} · Reto {r['unit']} · Versión {r['revision']}\n\n"
+        r=self.rows[vid];s=json.loads(r['state']);name=self.app.db.name(r['project']) or 'SIN NOMBRE EN CENSO';text=f"{r['project']} · {name} · Reto {r['unit']} · Versión {r['revision']}\n\n"
         if self.mode=='grade':
             g=self.app.db.decision(vid,'grade') or bulk.proposed_grade(self.app.db,vid);text+=f"PROPUESTA A VALIDAR: {score(g)}/100 · {g['status']}\n{g['note']}\n\n"
         from app import FIELD_LABELS
@@ -81,9 +81,11 @@ def import_bulk(app):
     groups,errors=bulk.scan(path)
     lines=[]
     for g in groups:
-        s=g['state'];lines.append(f"{s['data']['project']} · {s['v']} · {g['name']} · {len(g['docs'])} anexos")
+        s=g['state'];p=s['data']['project'].strip().upper();name=app.db.name(p)
+        lines.append(f"{p} · {name or 'SIN ASIGNAR EN CENSO'} · {s['v']} · {g['name']} · {len(g['docs'])} anexos")
+        if not name:errors.append(f"{g['name']}: {p} sin nombre en el censo; comprueba el participante en AulaTIC.")
     text='\n'.join(lines+['','INCIDENCIAS:']+errors)
-    w=tk.Toplevel(app.root);w.title('Vista previa de importación');w.geometry('900x580');w.transient(app.root);w.grab_set();ttk.Label(w,text=f'{len(groups)} entregas identificadas · {len(errors)} avisos. Contrasta los códigos con AulaTIC antes de importar.',wraplength=840,padding=10).pack(fill='x');t=app.text(w);app.fill(t,text)
+    w=tk.Toplevel(app.root);w.title('Vista previa de importación');w.geometry('900x580');w.transient(app.root);w.grab_set();ttk.Label(w,text=f'{len(groups)} entregas identificadas · {len(errors)} avisos. Contrasta el nombre del censo y la ruta original de cada entrega con AulaTIC antes de importar. El código no autentica al participante.',wraplength=840,padding=10).pack(fill='x');t=app.text(w);app.fill(t,text)
     def do():
         w.destroy();counts,log=bulk.import_groups(app.db,groups);app.refresh();app.select();res=tk.Toplevel(app.root);res.title('Resultado de importación');res.geometry('900x560');ttk.Label(res,text=f"Nuevas: {counts['new']} · Duplicadas: {counts['duplicate']} · Conflictos: {counts['conflict']} · Errores: {counts['error']}",padding=12).pack(fill='x');tt=app.text(res);app.fill(tt,'\n'.join(log+errors));
         def save():
