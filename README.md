@@ -2,6 +2,10 @@
 
 Curso de formación permanente del profesorado de Formación Profesional en Canarias: 30 horas, seis unidades, 12 horas de videoconferencia y 18 de trabajo autónomo. Los 60 participantes desarrollan seis retos estrictamente individuales sobre su propia programación y unidad de trabajo.
 
+## Edición candidata de cierre
+
+[Informe de cierre técnico, distribución, huellas y pruebas de aceptación](documentacion/CIERRE_TECNICO.md). El corrector completo está compilado: 31 pruebas superadas y una omitida. El conjunto de distribución incluye doce SCORM vigentes candidatos, seis históricos, materiales, manual general y portable Windows; los binarios de materiales aún requieren publicación autenticada. El estado definitivo depende del piloto real y de las condiciones oficiales.
+
 ## Estado de publicación
 
 | Componente | Edición | Estado |
