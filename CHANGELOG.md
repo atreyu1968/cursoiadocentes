@@ -12,3 +12,9 @@
 
 ## Edición profesional de materiales
 - Seis unidades con manuales revisados para principiantes, guiones, prácticas, plantillas, rúbricas, ejemplos y treinta infografías horizontales.
+
+## v7 — Preparada, pendiente de publicación del código
+- Configuración opcional persistente de la API mediante DPAPI de Windows, sin almacenamiento en texto plano.
+- Exportación masiva de informes PDF y seguimiento CSV privado.
+- 17 pruebas superadas en Linux; prueba DPAPI real pendiente de Windows.
+- Flujo de compilación Windows publicado; la compilación se ejecutará cuando esté disponible el código fuente.
