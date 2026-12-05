@@ -46,15 +46,15 @@ def grade_number(text,scale):
     except ValueError:raise ValueError('Calificación no numérica.')
     if not math.isfinite(v) or not 0<=v<=scale:raise ValueError('Calificación fuera de escala.')
     return round(v*100/scale,6)
-def quiz_plan(store,rows,id_col,mode,columns,scale):
+def quiz_plan(store,rows,id_col,mode,columns,scale,second=''):
     if len(columns)!=6 or not any(columns):raise ValueError('Selecciona al menos una columna de cuestionario.')
     used=[c for c in columns if c]
-    if id_col in used or len(set(used))!=len(used):raise ValueError('No puedes repetir columnas.')
+    if id_col in used or second in used or len(set(used))!=len(used):raise ValueError('No puedes repetir columnas.')
     plan=[];seen=set();errors=[]
     for i,r in enumerate(rows,2):
         if not any((v or '').strip() for v in r.values()):continue
         try:
-            p=project_of(store,r.get(id_col) or '',mode)
+            p=project_of(store,identity_value(r,id_col,second),mode)
             if p in seen:raise ValueError('Participante repetido; usa una fila por matriculado.')
             seen.add(p)
             items=[]
@@ -149,3 +149,59 @@ def export(store,path):
         w=csv.writer(f,delimiter=';')
         w.writerow(['Proyecto','Nombre privado','Asistencia comprobada','Propuesta orientativa']+[f'R{u} {k}' for u in range(1,7) for k in fields])
         for r in rows:w.writerow([r['project'],safe(r['name']),'Sí' if r['attendance'] else 'No',r['proposal']]+[safe(c[k]) for c in r['cells'] for k in fields])
+
+def identity_value(row,first,second=''):
+    return ' '.join((row.get(k) or '').strip() for k in (first,second) if k).strip()
+def date_plan(store,rows,id_col,mode,columns,second=''):
+    if len(columns)!=6 or not any(columns):raise ValueError('Selecciona al menos una columna de fecha.')
+    used=[c for c in columns if c]
+    if id_col in used or second in used or len(set(used))!=len(used):raise ValueError('Columnas repetidas.')
+    out=[];seen=set();errors=[]
+    for i,r in enumerate(rows,2):
+        if not any((v or '').strip() for v in r.values()):continue
+        try:
+            p=project_of(store,identity_value(r,id_col,second),mode)
+            if p in seen:raise ValueError('Participante repetido.')
+            seen.add(p)
+            for u,col in enumerate(columns,1):
+                if not col:continue
+                value=iso_date(r.get(col) or '')
+                if not value:continue
+                version=store.current(p,u)
+                if not version:raise ValueError(f'R{u} no tiene una entrega importada.')
+                out.append((version['id'],value))
+        except ValueError as e:errors.append(f'Fila {i}: {e}')
+    if errors:raise ValueError('Importación no realizada:\n'+'\n'.join(errors[:12]))
+    if not out:raise ValueError('No hay fechas de entrega.')
+    return out
+def apply_submission_dates(store,plan):
+    with store.c:
+        store.c.execute('BEGIN IMMEDIATE')
+        for vid,value in plan:store.ensure_current(vid)
+        store.c.executemany('INSERT INTO submission_dates VALUES(?,?) ON CONFLICT(vid) DO UPDATE SET submitted=excluded.submitted',plan)
+    return len(plan)
+def transfer_plan(store,rows,id_col,mode,platform_id,unit,scale,second=''):
+    if not 1<=unit<=6 or scale not in (10,100):raise ValueError('Unidad o escala no válida.')
+    if not platform_id:raise ValueError('Selecciona un identificador de usuario oficial.')
+    out=[];seen=set();official=set();errors=[]
+    for i,r in enumerate(rows,2):
+        if not any((v or '').strip() for v in r.values()):continue
+        try:
+            p=project_of(store,identity_value(r,id_col,second),mode)
+            identifier=(r.get(platform_id) or '').strip()
+            if p in seen or identifier in official or not identifier or identifier.startswith(('=','+','-','@','\t','\r','\n')):raise ValueError('Identificador vacío, duplicado o no seguro.')
+            seen.add(p);official.add(identifier)
+            current=store.current(p,unit);g=store.decision(current['id'],'grade') if current else None
+            if g and g['status']=='validada':out.append((identifier,dashboard.score(g)*scale/100))
+        except ValueError as e:errors.append(f'Fila {i}: {e}')
+    if errors:raise ValueError('Exportación no realizada:\n'+'\n'.join(errors[:12]))
+    if not out:raise ValueError('No hay calificaciones docentes validadas para esta unidad.')
+    return out
+def write_transfer(store,path,platform_header,grade_header,plan):
+    if not grade_header.strip() or grade_header==platform_header:raise ValueError('Selecciona un encabezado de calificación diferente.')
+    if any(v.startswith(('=','+','-','@','\t','\r','\n')) for v in (platform_header,grade_header)):raise ValueError('Encabezado no seguro.')
+    dest=Path(path)
+    if dest.resolve()==store.path.resolve():raise ValueError('El destino no puede ser la base de datos.')
+    with dest.open('w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f,delimiter=';');w.writerow([platform_header,grade_header])
+        w.writerows((identifier,f'{grade:g}') for identifier,grade in plan)

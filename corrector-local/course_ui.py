@@ -1,5 +1,6 @@
 """Expedientes, importación de cuestionarios, fechas y reservas de API."""
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk,filedialog,messagebox
 import course,budget
 class CourseUI:
@@ -8,8 +9,11 @@ class CourseUI:
         self.w=w=tk.Toplevel(app.root);w.title('IA ADG · Expedientes del curso');w.geometry('1120x650');w.minsize(890,480);w.transient(app.root);w.grab_set()
         ttk.Label(w,text='Expedientes · retos y cuestionarios',font=('Segoe UI',16,'bold'),padding=10).pack(anchor='w')
         bar=ttk.Frame(w,padding=6);bar.pack(fill='x')
-        for label,fn in [('Importar notas CSV',self.import_marks),('Plazos y umbral',self.settings),('Fecha / subsanación',self.edit_dates),('Asistencia comprobada',self.attendance),('Presupuesto IA',self.budget),('Exportar CSV',self.export)]:
+        for label,fn in [('Importar notas CSV',self.import_marks),('Importar fechas CSV',self.import_dates),('Plazos y umbral',self.settings),('Fecha / subsanación',self.edit_dates)]:
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).pack(side='left',padx=2)
+        bar2=ttk.Frame(w,padding=(6,0,6,6));bar2.pack(fill='x')
+        for label,fn in [('Asistencia comprobada',self.attendance),('Presupuesto IA',self.budget),('Exportar expediente',self.export),('CSV de calificaciones',self.transfer)]:
+            ttk.Button(bar2,text=label,command=lambda f=fn:self.run(f)).pack(side='left',padx=2)
         ttk.Label(w,text='R1–R6: nota docente / cuestionario. «—» = pendiente. La propuesta no acredita la certificación oficial.',wraplength=950,padding=8).pack(anchor='w')
         fr=ttk.Frame(w,padding=8);fr.pack(fill='both',expand=True)
         cols=['p','name',*[f'r{i}' for i in range(1,7)],'att','result']
@@ -53,11 +57,11 @@ class CourseUI:
         ttk.Label(frame,text='Selecciona una fila por participante y las columnas de nota oficial de los seis cuestionarios. Las celdas vacías no borran notas existentes.',wraplength=650).pack(anchor='w')
         form=ttk.Frame(frame);form.pack(fill='x',pady=8)
         variables=[]
-        for i,(label,options,default) in enumerate([('Identificación',['Proyecto','Nombre'],'Nombre'),('Columna de identidad',headers,headers[0]),('Escala',['10','100'],'100')]+[(f'Cuestionario {u}',['',*headers],f'Q{u}' if f'Q{u}' in headers else '') for u in range(1,7)]):
+        for i,(label,options,default) in enumerate([('Identificación',['Proyecto','Nombre'],'Nombre'),('Columna de identidad',headers,headers[0]),('Apellidos separados (opcional)',['',*headers],''),('Escala',['10','100'],'100')]+[(f'Cuestionario {u}',['',*headers],f'Q{u}' if f'Q{u}' in headers else '') for u in range(1,7)]):
             ttk.Label(form,text=label).grid(row=i,column=0,sticky='w');v=tk.StringVar(value=default);variables.append(v);ttk.Combobox(form,textvariable=v,values=options,state='readonly',width=55).grid(row=i,column=1,padx=5,pady=2)
         def apply():
             try:
-                vals=[v.get() for v in variables];plan=course.quiz_plan(self.db,rows,vals[1],vals[0],vals[3:],int(vals[2]))
+                vals=[v.get() for v in variables];plan=course.quiz_plan(self.db,rows,vals[1],vals[0],vals[4:],int(vals[3]),vals[2])
                 preview='\n'.join(f'{p} · Q{u}: {m:g}' for p,u,m in plan[:15])
                 if not messagebox.askyesno('Confirmar notas',f'{len(plan)} notas. Las notas no vacías sustituyen las anteriores según este listado oficial.\n\n{preview}\n\n¿Confirmas?',parent=w):return
                 course.apply_quizzes(self.db,plan);close();self.refresh()
@@ -115,3 +119,42 @@ class CourseUI:
     def export(self):
         path=filedialog.asksaveasfilename(parent=self.w,initialfile='expedientes_privados.csv',defaultextension='.csv')
         if path:course.export(self.db,path);messagebox.showinfo('Exportación','CSV privado generado. No subir como calificador sin comprobar el formato oficial.',parent=self.w)
+
+    def import_dates(self):
+        path=filedialog.askopenfilename(parent=self.w,filetypes=[('CSV','*.csv')])
+        if not path:return
+        headers,rows=course.read_csv(path);w,close=self.dialog('Importar fechas oficiales')
+        fr=ttk.Frame(w,padding=10);fr.pack()
+        ttk.Label(fr,text='Una fila por participante. Fechas AAAA-MM-DD de las versiones vigentes; verifica con AulaTIC antes de importar. Los campos vacíos no borran fechas.',wraplength=620).pack(anchor='w')
+        form=ttk.Frame(fr);form.pack(pady=5);variables=[]
+        for i,(label,options,default) in enumerate([('Identificación',['Proyecto','Nombre'],'Nombre'),('Columna de identidad',headers,headers[0]),('Apellidos separados (opcional)',['',*headers],'')]+[(f'Fecha reto {n}',['',*headers],'') for n in range(1,7)]):
+            ttk.Label(form,text=label).grid(row=i,column=0,sticky='w');v=tk.StringVar(value=default);variables.append(v);ttk.Combobox(form,textvariable=v,values=options,width=48,state='readonly').grid(row=i,column=1,pady=2)
+        def confirm():
+            try:
+                vals=[v.get() for v in variables];plan=course.date_plan(self.db,rows,vals[1],vals[0],vals[3:],vals[2])
+                if messagebox.askyesno('Confirmar',f'{len(plan)} fechas oficiales de versiones vigentes. ¿Confirmas que coinciden con la entrega de AulaTIC?',parent=w):
+                    course.apply_submission_dates(self.db,plan);close();self.refresh()
+            except Exception as e:messagebox.showerror('Fechas',str(e)[:1600],parent=w)
+        ttk.Button(fr,text='Revisar e importar',command=confirm).pack(side='left');ttk.Button(fr,text='Cancelar',command=close).pack(side='right')
+    def transfer(self):
+        path=filedialog.askopenfilename(parent=self.w,title='Elige un CSV oficial del calificador de AulaTIC',filetypes=[('CSV','*.csv')])
+        if not path:return
+        headers,rows=course.read_csv(path);w,close=self.dialog('Preparar CSV de notas docentes')
+        fr=ttk.Frame(w,padding=12);fr.pack()
+        ttk.Label(fr,text='Se genera un archivo por reto con las dos columnas seleccionadas. Solo valoraciones docentes vigentes y validadas. No se incluyen propuestas IA, subsanaciones ni celdas vacías. Importa después en AulaTIC y revisa el mapeo.',wraplength=650).pack(anchor='w')
+        form=ttk.Frame(fr);form.pack(pady=5);variables=[]
+        for i,(label,options,default) in enumerate([('Identificación',['Proyecto','Nombre'],'Nombre'),('Columna de identidad',headers,headers[0]),('Apellidos separados (opcional)',['',*headers],''),('ID oficial para exportar',headers,headers[0]),('Columna destino de calificación',headers,''),('Reto',list('123456'),'1'),('Escala',['10','100'],'100')]):
+            ttk.Label(form,text=label).grid(row=i,column=0,sticky='w');v=tk.StringVar(value=default);variables.append(v);ttk.Combobox(form,textvariable=v,values=options,width=50,state='readonly').grid(row=i,column=1,pady=2)
+        def confirm():
+            try:
+                mode,idcol,last,official,grade,unit,scale=[v.get() for v in variables]
+                if not grade or grade in (official,idcol,last):raise ValueError('Selecciona una columna de destino distinta de la identidad.')
+                plan=course.transfer_plan(self.db,rows,idcol,mode,official,int(unit),int(scale),last)
+                if not messagebox.askyesno('Confirmar',f'{len(plan)} notas docentes validadas del reto {unit}. Escala 0–{scale}. Comprueba la actividad y el identificador de destino: {grade}.',parent=w):return
+                dest=filedialog.asksaveasfilename(parent=w,initialfile=f'R{unit}_notas_validadas.csv',defaultextension='.csv')
+                if dest:
+                    if Path(dest).resolve()==Path(path).resolve():raise ValueError('No sobrescribas el listado oficial original.')
+                    course.write_transfer(self.db,dest,official,grade,plan);close()
+                    messagebox.showinfo('Exportación','Archivo privado creado. Comprueba el mapeo y la vista previa de AulaTIC antes de importar.',parent=self.w)
+            except Exception as e:messagebox.showerror('Exportación',str(e)[:1600],parent=w)
+        ttk.Button(fr,text='Preparar transferencia',command=confirm).pack(side='left');ttk.Button(fr,text='Cancelar',command=close).pack(side='right')

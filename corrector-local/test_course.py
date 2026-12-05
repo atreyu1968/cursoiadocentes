@@ -37,6 +37,20 @@ class TestCourse(unittest.TestCase):
         self.assertEqual(course.records(self.store)[0]['proposal'],'Revisar propuesta')
         course.save_rule(self.store,'');self.assertEqual(course.records(self.store)[0]['proposal'],'Pendiente de comprobaciones')
         course.export(self.store,Path(self.tmp.name)/'out.csv')
+    def test_transfer_and_dates_import(self):
+        a,_=self.store.import_state(sample(1));b,_=self.store.import_state(sample(2))
+        self.store.grade(a,dict(levels=[4,3,4],status='validada',note='Bien'))
+        self.store.grade(b,dict(levels=[2,2,2],status='subsanar',note='Revisar'))
+        rows=[{'Nombre':'Ana','Apellidos':'Ficticia','ID':'demo01','R1':'2027-01-20','Nota R1':''}]
+        dates=course.date_plan(self.store,rows,'Nombre','Nombre',['R1','','','','',''],'Apellidos')
+        self.assertEqual(course.apply_submission_dates(self.store,dates),1)
+        self.assertEqual(course.records(self.store)[0]['cells'][0]['submitted'],'2027-01-20')
+        plan=course.transfer_plan(self.store,rows,'Nombre','Nombre','ID',1,10,'Apellidos')
+        self.assertEqual(plan,[('demo01',9)])
+        out=Path(self.tmp.name)/'notas.csv';course.write_transfer(self.store,out,'ID','Nota R1',plan)
+        self.assertIn('demo01;9',out.read_text(encoding='utf-8-sig'))
+        with self.assertRaises(ValueError):course.transfer_plan(self.store,rows,'Nombre','Nombre','ID',2,100,'Apellidos')
+        with self.assertRaises(ValueError):course.apply_submission_dates(self.store,[(999,'2027-01-20')])
     def test_budget_reserve_failure_and_cache(self):
         vid,_=self.store.import_state(sample())
         budget.configure(self.store,'1.00','0.60')

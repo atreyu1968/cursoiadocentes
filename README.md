@@ -25,6 +25,8 @@ El código fuente del corrector está disponible en la rama main. Los materiales
 
 - [Talleres v5.3 e identificación automática de AulaTIC](documentacion/IDENTIFICACION_AULATIC_v53.md): seis paquetes candidatos generados y pruebas simuladas superadas; compilación Windows actualizada. Binarios de los talleres pendientes de transferencia y piloto real.
 
+- **Edición candidata de cierre:** cuadro de mando, importación de cuestionarios con mapeo CSV, expedientes, fechas oficiales, subsanaciones, asistencia, propuesta orientativa y exportación de notas validadas por reto con identificador de plataforma. Presupuesto local de reservas de IA y registro de tokens. Pendientes: prueba del formato real de AulaTIC y aceptación visual Windows; no hay certificación automática ni garantía sobre facturación externa.
+
 ## Aplicación local del ponente
 
 Descargar o clonar el repositorio. Abrir `corrector-local/`, instalar Python 3.11 o 3.12 con Tcl/Tk, ejecutar `INSTALAR_WINDOWS.bat` y después `INICIAR_WINDOWS.bat`. No requiere Ubuntu, servidor web, alojamiento ni túneles. La instalación inicial de dependencias necesita Internet. La base de datos queda en `%LOCALAPPDATA%\IAADG_Local\curso.sqlite`.
