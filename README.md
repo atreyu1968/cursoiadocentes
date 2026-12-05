@@ -2,7 +2,11 @@
 
 Curso de formación permanente del profesorado de Formación Profesional en Canarias: 30 horas, seis unidades, 12 horas de videoconferencia y 18 de trabajo autónomo. Los 60 participantes desarrollan seis retos estrictamente individuales sobre su propia programación y unidad de trabajo.
 
-## Edición candidata de cierre
+## Edición v6 · Portafolio operativo (candidata)
+
+**La edición v6 sustituye la propuesta de impartición v5.3.** El producto obligatorio es un banco JSON, un portafolio del alumnado operativo y un corrector automático independiente. Véase [informe de reestructuración y validación v6](documentacion/CIERRE_PORTAFOLIOS_V6.md). Código del corrector v6 publicado y [compilación Windows satisfactoria](https://github.com/atreyu1968/cursoiadocentes/actions/runs/47584345453). Los materiales binarios están empaquetados fuera del repositorio y requieren publicación autenticada; piloto AulaTIC y validación pedagógica pendientes. Los apartados históricos siguientes describen las ediciones anteriores.
+
+## Edición candidata de cierre anterior (histórico)
 
 [Informe de cierre técnico, distribución, huellas y pruebas de aceptación](documentacion/CIERRE_TECNICO.md). El corrector completo está compilado: 31 pruebas superadas y una omitida. El conjunto de distribución incluye doce SCORM vigentes candidatos, seis históricos, materiales, manual general y portable Windows; los binarios de materiales aún requieren publicación autenticada. El estado definitivo depende del piloto real y de las condiciones oficiales.
 
