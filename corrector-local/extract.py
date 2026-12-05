@@ -6,6 +6,9 @@ from defusedxml import ElementTree as ET
 MAX=24000
 
 def extract(raw, ext):
+    if ext=='.zip':
+        import product
+        return product.inspect(raw)
     chunks=[]; warnings=[]
     if ext=='.pdf':
         from pypdf import PdfReader

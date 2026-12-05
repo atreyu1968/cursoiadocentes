@@ -4,6 +4,7 @@ from xml.sax.saxutils import escape
 import evaluacion as ev
 import identity
 import budget
+import product
 ROOT=Path(__file__).parent
 CODES=[f'P{i:02}' for i in range(1,61)]
 LABELS=['Adecuación curricular','Calidad y aplicabilidad','Verificación y uso responsable']
@@ -60,7 +61,7 @@ class Store:
         row=self.row(vid);self.ensure_current(vid);items=[]
         for path in paths:
             path=Path(path);ext=path.suffix.lower()
-            if ext not in ('.pdf','.docx','.xlsx') or not 0<path.stat().st_size<=2_000_000:raise ValueError('Solo PDF, DOCX y XLSX de hasta 2 MB por archivo.')
+            if ext not in ('.pdf','.docx','.xlsx','.zip') or not 0<path.stat().st_size<=2_000_000:raise ValueError('Solo PDF, DOCX, XLSX y ZIP de producto de hasta 2 MB por archivo.')
             raw=path.read_bytes();cmd=[str(Path(sys.executable).parent/'extract_worker.exe'),ext] if getattr(sys,'frozen',False) else [sys.executable,str(ROOT/'extract.py'),ext];p=subprocess.run(cmd,input=raw,capture_output=True,timeout=35,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if p.returncode:raise ValueError('No se pudo extraer '+path.name+'; revisa el formato o el cifrado.')
             items.append((path.name,digest(raw),raw,p.stdout.decode('utf-8')))
@@ -73,8 +74,17 @@ class Store:
     def ensure_current(self,vid):
         r=self.row(vid)
         if self.current(r['project'],r['unit'])['id']!=vid:raise ValueError('Solo se puede corregir la versión vigente.')
+    def product_pending(self,vid):
+        r=self.row(vid);state=json.loads(r['state']);need=product.REQUIRED.get(r['unit'],set()) if state['v'].endswith('-2') else set()
+        if not need:return []
+        found=set();issues=[]
+        for doc in self.documents(vid):
+            info=json.loads(doc['extracted']);found.update(info.get('product_files',[]));issues.extend(info.get('product_issues',[]))
+        missing=sorted(need-found)
+        return (['Faltan archivos obligatorios: '+', '.join(missing)] if missing else [])+issues
     def grade(self,vid,g):
         g=grade_clean(g);self.ensure_current(vid)
+        if g['status']=='validada' and self.product_pending(vid):raise ValueError('Producto pendiente de subsanación: '+'; '.join(self.product_pending(vid)))
         with self.c:self.add_decision(vid,'grade',g)
     def record_usage(self,vid,model,usage):
         if not isinstance(usage,dict):return
@@ -89,6 +99,8 @@ class Store:
         budget.before_request(self,vid)
         result=ev.evaluate({'version':s['v'],'data':{k:v for k,v in s['data'].items() if k!='project'},'prompts':s['p']},key,model,d,usage_callback=lambda usage:self.record_usage(vid,model,usage))
         if not ev.valid_result(result):raise ValueError('La respuesta de IA no es válida.')
+        pending=self.product_pending(vid)
+        if pending:result['pending']=(pending+result['pending'])[:20]
         self.ensure_current(vid)
         with self.c:self.add_decision(vid,'ai',result)
         return result

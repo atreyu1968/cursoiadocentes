@@ -30,7 +30,7 @@ class App:
         sy=ttk.Scrollbar(treeframe,command=self.tree.yview);self.tree.configure(yscrollcommand=sy.set);sy.pack(side='right',fill='y');self.tree.pack(fill='both',expand=True);self.tree.bind('<<TreeviewSelect>>',self.select)
         self.title=ttk.Label(right,text='Selecciona una entrega',font=('Segoe UI',16,'bold'));self.title.pack(anchor='w');toolbar=ttk.Frame(right);toolbar.pack(fill='x',pady=6);ttk.Label(toolbar,text='Historial:').pack(side='left');self.hist=ttk.Combobox(toolbar,state='readonly',width=20);self.hist.pack(side='left',padx=5);self.hist.bind('<<ComboboxSelected>>',self.choose_history);ttk.Button(toolbar,text='Informe PDF del proyecto',command=self.report).pack(side='right')
         nb=ttk.Notebook(right);nb.pack(fill='both',expand=True);evi=ttk.Frame(nb,padding=8);ann=ttk.Frame(nb,padding=8);rub=ttk.Frame(nb,padding=8);nb.add(evi,text='Evidencias');nb.add(ann,text='Anexos originales');nb.add(rub,text='Rúbrica y retroalimentación')
-        self.evtext=self.text(evi);docbar=ttk.Frame(ann);docbar.pack(fill='x');ttk.Button(docbar,text='Adjuntar conjunto PDF / Word / Excel',command=self.attach).pack(side='left');ttk.Button(docbar,text='Guardar original',command=self.original).pack(side='left',padx=4);self.doclist=tk.Listbox(ann,height=5,font=('Segoe UI',10));self.doclist.pack(fill='x',pady=6);self.doclist.bind('<<ListboxSelect>>',self.show_doc);self.doctext=self.text(ann)
+        self.evtext=self.text(evi);docbar=ttk.Frame(ann);docbar.pack(fill='x');ttk.Button(docbar,text='Adjuntar PDF / Word / Excel / ZIP',command=self.attach).pack(side='left');ttk.Button(docbar,text='Guardar original',command=self.original).pack(side='left',padx=4);self.doclist=tk.Listbox(ann,height=5,font=('Segoe UI',10));self.doclist.pack(fill='x',pady=6);self.doclist.bind('<<ListboxSelect>>',self.show_doc);self.doctext=self.text(ann)
         self.levels=[];grid=ttk.Frame(rub);grid.pack(fill='x');
         for i,l in enumerate(LABELS):
             ttk.Label(grid,text=l+f' ({[40,40,20][i]} puntos)').grid(row=i,column=0,sticky='w',pady=3);v=tk.StringVar(value='');self.levels.append(v);ttk.Combobox(grid,textvariable=v,values=['0','1','2','3','4'],state='readonly',width=6).grid(row=i,column=1,padx=10);v.trace_add('write',lambda *_:self.total_update())
@@ -98,7 +98,7 @@ class App:
         self.guard(run)
     def attach(self):
         def run():
-            vid=self.require();paths=filedialog.askopenfilenames(filetypes=[('PDF, Word y Excel','*.pdf *.docx *.xlsx')]);
+            vid=self.require();paths=filedialog.askopenfilenames(filetypes=[('PDF, Word, Excel y ZIP','*.pdf *.docx *.xlsx *.zip')]);
             if not paths:return
             if not messagebox.askyesno('Nueva versión','Selecciona el conjunto completo de anexos. Se conservará la versión anterior; esta requerirá nueva validación. ¿Continuar?'):return
             self.db.annex(vid,paths);self.refresh();self.select()

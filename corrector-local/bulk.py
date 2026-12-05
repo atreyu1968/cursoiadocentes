@@ -6,7 +6,7 @@ import evaluacion as ev
 import identity
 MAX_TOTAL=250_000_000
 MAX_FILES=3000
-DOCS={'.pdf','.docx','.xlsx'}
+DOCS={'.pdf','.docx','.xlsx','.zip'}
 
 def roster(store, rows):
     seen=set(); cleaned=[]
@@ -208,8 +208,9 @@ def proposed_grade(store,vid):
     if not ev.valid_result(a):raise ValueError('No existe una propuesta válida.')
     levels=[d['level'] for d in a['dimensions']]
     note=a['summary']+'\n\n'+'\n'.join(f'{i+1}. {d["evidence"]} | Mejora: {d["improvement"]}' for i,d in enumerate(a['dimensions']))
-    note+='\nPendientes: '+('; '.join(a['pending']) or 'Ninguno indicado por IA.')
-    return grade_clean(dict(levels=levels,status='validada' if sum(x*y for x,y in zip(levels,[10,10,5]))>=70 and not a['pending'] else 'subsanar',note=note[:6000]))
+    pending=store.product_pending(vid)+a['pending']
+    note+='\nPendientes: '+('; '.join(pending) or 'Ninguno indicado por IA.')
+    return grade_clean(dict(levels=levels,status='validada' if sum(x*y for x,y in zip(levels,[10,10,5]))>=70 and not pending else 'subsanar',note=note[:6000]))
 
 def export_feedback(store,path):
     count=0
