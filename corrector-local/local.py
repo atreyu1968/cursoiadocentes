@@ -2,6 +2,7 @@ import json, hashlib, sqlite3, datetime, re, csv, io, subprocess, sys, os
 from pathlib import Path
 from xml.sax.saxutils import escape
 import evaluacion as ev
+import identity
 ROOT=Path(__file__).parent
 CODES=[f'P{i:02}' for i in range(1,61)]
 LABELS=['Adecuación curricular','Calidad y aplicabilidad','Verificación y uso responsable']
@@ -12,9 +13,13 @@ def evidence_hash(s):return digest(canon([s['v'],s['data'],[[r[k] for k in ('tas
 def state_clean(s):
     if not isinstance(s,dict) or s.get('final') is not True:raise ValueError('Entrega no finalizada.')
     d=s.get('data');p=d.get('project','').strip().upper() if isinstance(d,dict) and isinstance(d.get('project'),str) else ''
-    if p not in CODES or not ev.valid_input(dict(version=s.get('v'),consent=True,privacy=s.get('privacy'),safe=s.get('safe'),data={k:v for k,v in d.items() if k!='project'},prompts=s.get('p'))):raise ValueError('Formato de entrega no válido o evidencias incompletas.')
+    raw=d.get('project','').strip() if isinstance(d,dict) and isinstance(d.get('project'),str) else ''
+    if identity.is_token(raw) and (not isinstance(s.get('lms_name',''),str) or len(s.get('lms_name',''))>200):raise ValueError('Nombre de AulaTIC no válido.')
+    if (p not in CODES and not identity.is_token(raw)) or not ev.valid_input(dict(version=s.get('v'),consent=True,privacy=s.get('privacy'),safe=s.get('safe'),data={k:v for k,v in d.items() if k!='project'},prompts=s.get('p'))):raise ValueError('Formato de entrega no válido o evidencias incompletas.')
     # Preserve exact raw evidence for compatibility with the SCORM hash.
-    return {k:s[k] for k in ('v','data','p','privacy','safe','final')}
+    clean={k:s[k] for k in ('v','data','p','privacy','safe','final')}
+    if identity.is_token(raw):clean['lms_name']=s.get('lms_name','').strip()
+    return clean
 def score(g):return sum(a*b for a,b in zip(g['levels'],[10,10,5]))
 def grade_clean(g):
     if not isinstance(g,dict) or not isinstance(g.get('levels'),list) or len(g['levels'])!=3 or any(type(a)!=int or not 0<=a<=4 for a in g['levels']) or g.get('status') not in ('validada','subsanar') or not isinstance(g.get('note'),str) or not 1<=len(g['note'].strip())<=6000:raise ValueError('Selecciona los tres niveles y escribe retroalimentación (hasta 6.000 caracteres).')
@@ -24,6 +29,7 @@ class Store:
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
         self.c=sqlite3.connect(self.path); self.c.row_factory=sqlite3.Row; self.c.execute('PRAGMA foreign_keys=ON')
         self.c.executescript('''CREATE TABLE IF NOT EXISTS roster(project TEXT PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY,project TEXT,unit INTEGER,revision INTEGER,hash TEXT,state TEXT,created TEXT, UNIQUE(project,unit,revision)); CREATE TABLE IF NOT EXISTS docs(vid INTEGER,idx INTEGER,name TEXT,sha TEXT,raw BLOB,extracted TEXT,PRIMARY KEY(vid,idx),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS decisions(vid INTEGER,kind TEXT,seq INTEGER,payload TEXT,created TEXT,PRIMARY KEY(vid,kind,seq),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,created TEXT,action TEXT,vid INTEGER);''')
+        identity.install(self)
     def name(self,p):
         r=self.c.execute("SELECT name FROM roster WHERE project=?",(p,)).fetchone();return r[0] if r else ""
     def audit(self,action,vid):self.c.execute('INSERT INTO audit(created,action,vid) VALUES(?,?,?)',(now(),action,vid))
@@ -38,7 +44,7 @@ class Store:
     def add_decision(self,vid,kind,payload):
         seq=self.c.execute('SELECT COALESCE(MAX(seq),0)+1 FROM decisions WHERE vid=? AND kind=?',(vid,kind)).fetchone()[0];self.c.execute('INSERT INTO decisions VALUES(?,?,?,?,?)',(vid,kind,seq,canon(payload),now()));self.audit(kind,vid)
     def import_state(self,s):
-        s=state_clean(s);p=s['data']['project'].strip().upper();u=ev.unit_of(s['v']);h=evidence_hash(s)
+        s=state_clean(s);p,_=identity.resolve(self,s);u=ev.unit_of(s['v']);h=evidence_hash(s)
         # Never replace current work or create a new revision on identical import.
         with self.c:
             old=self.c.execute('SELECT id FROM versions WHERE project=? AND unit=? AND hash=? ORDER BY revision DESC LIMIT 1',(p,u,h)).fetchone()
@@ -79,7 +85,7 @@ class Store:
     def feedback(self,vid):
         self.ensure_current(vid);r=self.row(vid);g=self.decision(vid,'grade')
         if not g:raise ValueError('Guarda primero la valoración docente.')
-        return dict(format='IAADG-feedback-v1',project=r['project'],unit=json.loads(r['state'])['v'],status=g['status'],levels=g['levels'],note=g['note'],hash=r['hash'])
+        return dict(format='IAADG-feedback-v1',project=(json.loads(r['state'])['data']['project'] if identity.is_token(json.loads(r['state'])['data']['project']) else r['project']),unit=json.loads(r['state'])['v'],status=g['status'],levels=g['levels'],note=g['note'],hash=r['hash'])
     def export_csv(self,path):
         def safe(x):
             x=str(x or '');return "'"+x if x.startswith(('=','+','-','@','\t','\r','\n')) else x

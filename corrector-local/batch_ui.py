@@ -3,6 +3,7 @@ from tkinter import ttk,filedialog,messagebox
 import threading,queue,json
 from pathlib import Path
 import bulk
+import identity
 from local import Store,score
 
 class BatchUI:
@@ -79,17 +80,20 @@ def import_bulk(app):
     path=filedialog.askopenfilename(filetypes=[('ZIP','*.zip')]) if usezip else filedialog.askdirectory()
     if not path:return
     groups,errors=bulk.scan(path)
+    plan,identity_errors=identity.preview(app.db,groups)
     lines=[]
-    for g in groups:
-        s=g['state'];p=s['data']['project'].strip().upper();name=app.db.name(p)
-        lines.append(f"{p} · {name or 'SIN ASIGNAR EN CENSO'} · {s['v']} · {g['name']} · {len(g['docs'])} anexos")
+    for i,p,token,new in plan:
+        g=groups[i];s=g['state'];name=app.db.name(p)
+        mode='Vinculación AulaTIC nueva' if new else 'AulaTIC vinculada' if token else 'Código manual'
+        lines.append(f"{p} · {name or 'SIN ASIGNAR EN CENSO'} · {s['v']} · {mode} · {g['name']} · {len(g['docs'])} anexos")
         if not name:errors.append(f"{g['name']}: {p} sin nombre en el censo; comprueba el participante en AulaTIC.")
+    for i,issue in identity_errors:errors.append(groups[i]['name']+': '+issue)
     text='\n'.join(lines+['','INCIDENCIAS:']+errors)
-    w=tk.Toplevel(app.root);w.title('Vista previa de importación');w.geometry('900x580');w.transient(app.root);w.grab_set();ttk.Label(w,text=f'{len(groups)} entregas identificadas · {len(errors)} avisos. Contrasta el nombre del censo y la ruta original de cada entrega con AulaTIC antes de importar. El código no autentica al participante.',wraplength=840,padding=10).pack(fill='x');t=app.text(w);app.fill(t,text)
+    w=tk.Toplevel(app.root);w.title('Vista previa de importación');w.geometry('900x580');w.transient(app.root);w.grab_set();ttk.Label(w,text=f'{len(plan)} entregas asociables · {len(errors)} avisos. Contrasta el nombre del censo y la ruta original de cada entrega con AulaTIC antes de importar. El código no autentica al participante.',wraplength=840,padding=10).pack(fill='x');t=app.text(w);app.fill(t,text)
     def do():
-        w.destroy();counts,log=bulk.import_groups(app.db,groups);app.refresh();app.select();res=tk.Toplevel(app.root);res.title('Resultado de importación');res.geometry('900x560');ttk.Label(res,text=f"Nuevas: {counts['new']} · Duplicadas: {counts['duplicate']} · Conflictos: {counts['conflict']} · Errores: {counts['error']}",padding=12).pack(fill='x');tt=app.text(res);app.fill(tt,'\n'.join(log+errors));
+        counts,log=bulk.import_groups(app.db,groups,plan);w.destroy();app.refresh();app.select();res=tk.Toplevel(app.root);res.title('Resultado de importación');res.geometry('900x560');ttk.Label(res,text=f"Nuevas: {counts['new']} · Duplicadas: {counts['duplicate']} · Conflictos: {counts['conflict']} · Errores: {counts['error']}",padding=12).pack(fill='x');tt=app.text(res);app.fill(tt,'\n'.join(log+errors));
         def save():
             p=filedialog.asksaveasfilename(defaultextension='.txt',initialfile='registro_importacion.txt');
             if p:Path(p).write_text('\n'.join(log+errors),encoding='utf-8')
         ttk.Button(res,text='Guardar registro',command=save).pack(pady=8)
-    ttk.Button(w,text='Confirmar importación',command=lambda:app.guard(do),state='normal' if groups else 'disabled').pack(pady=8)
+    ttk.Button(w,text='Confirmar importación',command=lambda:app.guard(do),state='normal' if plan else 'disabled').pack(pady=8)

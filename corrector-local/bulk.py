@@ -3,6 +3,7 @@ import csv, io, json, zipfile, stat, tempfile
 from pathlib import Path, PurePosixPath
 from local import CODES, state_clean, evidence_hash, score, grade_clean
 import evaluacion as ev
+import identity
 MAX_TOTAL=250_000_000
 MAX_FILES=3000
 DOCS={'.pdf','.docx','.xlsx'}
@@ -152,12 +153,22 @@ def scan(source):
         for name,s in states:groups.append(dict(name=name,state=s,docs=[] if ambiguous else docs))
     return groups,errors
 
-def import_groups(store,groups):
+def import_groups(store,groups,identity_plan=None):
     log=[];counts=dict(new=0,duplicate=0,conflict=0,error=0)
     # Never infer chronology when multiple differing submissions target same project/retake.
     hashes={}
-    for g in groups:
-        s=g['state'];key=(s['data']['project'].strip().upper(),ev.unit_of(s['v']));hashes.setdefault(key,[]).append(g)
+    if identity_plan is not None:
+        allowed,issues=identity.confirm(store,groups,identity_plan)
+        indexes={i for i,_,_,_ in allowed}
+        for i,issue in issues:
+            counts['conflict']+=1;log.append(groups[i]['name']+': '+issue)
+    else:indexes=set(range(len(groups)))
+    for i,g in enumerate(groups):
+        if i not in indexes:continue
+        s=g['state']
+        try:p,_=identity.resolve(store,s)
+        except ValueError as exc:counts['conflict']+=1;log.append(g['name']+': '+str(exc));continue
+        key=(p,ev.unit_of(s['v']));hashes.setdefault(key,[]).append(g)
     for key,gs in hashes.items():
         if len(gs)>1:
             counts['conflict']+=len(gs);log.append(f'{key}: varias entregas en el lote; importa individualmente en orden oficial.');continue
