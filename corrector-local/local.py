@@ -30,6 +30,8 @@ class Store:
         self.c=sqlite3.connect(self.path); self.c.row_factory=sqlite3.Row; self.c.execute('PRAGMA foreign_keys=ON')
         self.c.executescript('''CREATE TABLE IF NOT EXISTS roster(project TEXT PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY,project TEXT,unit INTEGER,revision INTEGER,hash TEXT,state TEXT,created TEXT, UNIQUE(project,unit,revision)); CREATE TABLE IF NOT EXISTS docs(vid INTEGER,idx INTEGER,name TEXT,sha TEXT,raw BLOB,extracted TEXT,PRIMARY KEY(vid,idx),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS decisions(vid INTEGER,kind TEXT,seq INTEGER,payload TEXT,created TEXT,PRIMARY KEY(vid,kind,seq),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,created TEXT,action TEXT,vid INTEGER);''')
         identity.install(self)
+        self.c.execute('CREATE TABLE IF NOT EXISTS api_usage(id INTEGER PRIMARY KEY, vid INTEGER NOT NULL, model TEXT NOT NULL, input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, cached_tokens INTEGER NOT NULL, created TEXT NOT NULL, FOREIGN KEY(vid) REFERENCES versions(id))')
+        self.c.commit()
     def name(self,p):
         r=self.c.execute("SELECT name FROM roster WHERE project=?",(p,)).fetchone();return r[0] if r else ""
     def audit(self,action,vid):self.c.execute('INSERT INTO audit(created,action,vid) VALUES(?,?,?)',(now(),action,vid))
@@ -72,12 +74,17 @@ class Store:
     def grade(self,vid,g):
         g=grade_clean(g);self.ensure_current(vid)
         with self.c:self.add_decision(vid,'grade',g)
+    def record_usage(self,vid,model,usage):
+        if not isinstance(usage,dict):return
+        inp=usage.get('input_tokens');out=usage.get('output_tokens');details=usage.get('input_tokens_details') or {};cached=details.get('cached_tokens',0) if isinstance(details,dict) else 0
+        if any(type(n) is not int or n<0 or n>1000000000 for n in (inp,out,cached)) or cached>inp:return
+        with self.c:self.c.execute('INSERT INTO api_usage(vid,model,input_tokens,output_tokens,cached_tokens,created) VALUES(?,?,?,?,?,?)',(vid,model,inp,out,cached,now()))
     def ai(self,vid,key,model):
         self.ensure_current(vid);r=self.row(vid);s=json.loads(r['state']);old=self.decision(vid,'ai')
         if old:return old
         if not key.strip() or not model.strip():raise ValueError('Configura el modelo y la clave.')
         d=[{'name':x['name'],**json.loads(x['extracted'])} for x in self.documents(vid)]
-        result=ev.evaluate({'version':s['v'],'data':{k:v for k,v in s['data'].items() if k!='project'},'prompts':s['p']},key,model,d)
+        result=ev.evaluate({'version':s['v'],'data':{k:v for k,v in s['data'].items() if k!='project'},'prompts':s['p']},key,model,d,usage_callback=lambda usage:self.record_usage(vid,model,usage))
         if not ev.valid_result(result):raise ValueError('La respuesta de IA no es válida.')
         self.ensure_current(vid)
         with self.c:self.add_decision(vid,'ai',result)

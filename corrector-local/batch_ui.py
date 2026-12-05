@@ -7,8 +7,8 @@ import identity
 from local import Store,score
 
 class BatchUI:
-    def __init__(self,app,mode):
-        self.app=app;self.mode=mode;self.rows={r['id']:r for r in bulk.candidates(app.db,mode)};self.checked=set();self.running=False;self.q=queue.Queue();self.stop=threading.Event()
+    def __init__(self,app,mode,ids=None):
+        self.app=app;self.mode=mode;self.rows={r['id']:r for r in bulk.candidates(app.db,mode) if ids is None or r['id'] in ids};self.checked=set();self.running=False;self.q=queue.Queue();self.stop=threading.Event()
         self.win=w=tk.Toplevel(app.root);w.title('Corrección por lotes · revisión previa' if mode=='ai' else 'Validación de propuestas · revisión individual');w.geometry('1100x700+70+55');w.minsize(1000,620);w.transient(app.root);w.grab_set();w.protocol('WM_DELETE_WINDOW',self.close)
         ttk.Label(w,text='1. Selecciona una entrega · 2. Revisa su contenido · 3. Marca como revisada · 4. Ejecuta el lote',wraplength=900,padding=10,font=('Segoe UI',11,'bold')).pack(fill='x')
         outer=ttk.Panedwindow(w,orient='horizontal');outer.pack(fill='both',expand=True,padx=10,pady=5)

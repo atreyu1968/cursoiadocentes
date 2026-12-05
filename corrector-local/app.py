@@ -7,6 +7,7 @@ from local import Store,CODES,LABELS,score,grade_clean
 import bulk
 from settings import Credentials,validate
 from batch_ui import BatchUI,import_bulk
+from dashboard_ui import DashboardUI
 HOME=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'.local/share')))/'IAADG_Local'
 FIELD_LABELS=dict(project='Proyecto',cycle='Ciclo formativo',module='Módulo profesional',year='Curso',program='Programación',unit='Unidad de trabajo',source='Fuente curricular',sourceSection='Referencia de la fuente',excerpt='Extracto',tool='Herramienta',mode='Modalidad',context='Contexto',instructions='Instrucciones',before='Respuesta inicial',issue='Error detectado',contrast='Contraste',correction='Corrección',after='Respuesta mejorada',why='Justificación',extract='Extracto de programación',curriculum='Currículo / RA y CE',promptUsed='Prompt empleado',changes='Mejoras realizadas',scope='Alcance de la unidad',sequence='Secuencia',matrix='Matriz curricular',verify='Verificación',pending='Pendientes',theory='Recurso teórico',visual='Apoyo visual',adaptation='Adaptación',case='Supuesto práctico',solution='Solución',interactive='Actividad interactiva',test='Prueba funcional',bank='Banco de preguntas',exam='Prueba objetiva',keys='Solucionario',activity='Actividad evaluable',rubric='Rúbrica',feedback='Retroalimentación',need='Necesidad',requirements='Requisitos',prototype='Prototipo',test1='Prueba 1',test2='Prueba 2',index='Índice de evidencias',technical='Revisión técnica',privacyReview='Privacidad y derechos',memo='Memoria',versions='Versiones')
 NAVY='#0B355C';TEAL='#007F89';BG='#EFF4F8';INK='#25364A'
@@ -18,7 +19,7 @@ class App:
         bar=ttk.Frame(root,padding=(14,10));bar.pack(fill='x')
         for name,fn in [('Importar entregas JSON',self.import_json),('Exportar CSV',self.export),('Copia SQLite',self.backup),('Informes PDF ZIP',self.reports),('Configurar IA opcional',self.config)]:ttk.Button(bar,text=name,command=fn,style='Primary.TButton' if name.startswith('Importar') else 'TButton').pack(side='left',padx=3)
         bar2=ttk.Frame(root,padding=(14,0,14,7));bar2.pack(fill='x')
-        for name,fn in [('Importar ZIP / carpeta',lambda:self.guard(lambda:import_bulk(self))),('Censo CSV',self.roster),('Propuestas IA por lotes',lambda:self.guard(lambda:BatchUI(self,'ai'))),('Validar propuestas revisadas',lambda:self.guard(lambda:BatchUI(self,'grade'))),('Exportar feedback ZIP',self.export_feedback)]:ttk.Button(bar2,text=name,command=fn).pack(side='left',padx=3)
+        for name,fn in [('Importar ZIP / carpeta',lambda:self.guard(lambda:import_bulk(self))),('Censo CSV',self.roster),('Cuadro de mando',lambda:self.guard(lambda:DashboardUI(self))),('Propuestas IA por lotes',lambda:self.guard(lambda:BatchUI(self,'ai'))),('Validar propuestas revisadas',lambda:self.guard(lambda:BatchUI(self,'grade'))),('Exportar feedback ZIP',self.export_feedback)]:ttk.Button(bar2,text=name,command=fn).pack(side='left',padx=3)
         self.metrics=ttk.Label(root,text='',font=('Segoe UI',12,'bold'),padding=(18,5));self.metrics.pack(anchor='w')
         outer=ttk.Panedwindow(root,orient='horizontal');outer.pack(fill='both',expand=True,padx=16,pady=8)
         left=ttk.Frame(outer,padding=7);right=ttk.Frame(outer,padding=10);outer.add(left,weight=1);outer.add(right,weight=2)
