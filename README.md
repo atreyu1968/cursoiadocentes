@@ -1,32 +1,38 @@
 # IA aplicada a la docencia de Administración y Gestión
 
-Repositorio del curso de formación permanente del profesorado de Formación Profesional en Canarias. El itinerario contempla seis unidades, 30 horas (12 de videoconferencia y 18 de trabajo autónomo), seis retos individuales y hasta 60 participantes.
+Curso de formación permanente del profesorado de Formación Profesional en Canarias: 30 horas, seis unidades, 12 horas de videoconferencia y 18 de trabajo autónomo. Los 60 participantes desarrollan seis retos estrictamente individuales sobre su propia programación y unidad de trabajo.
 
-## Distribución prevista
+## Estado de publicación
 
-| Carpeta | Contenido | Edición |
+| Componente | Edición | Estado |
 |---|---|---|
-| `materiales/` | Manuales, guiones, guías, plantillas, rúbricas, ejemplos, infografías y cuestionarios | Profesional |
-| `scorm/UD01/` a `scorm/UD06/` | Paquetes SCORM 1.2 para AulaTIC | v5 local |
-| `corrector-local/` | Aplicación de escritorio, código, pruebas y scripts Windows | v6 |
-| `documentacion/` | Programación didáctica individual y orientaciones | 2026/2027 |
+| [Corrector local](corrector-local/) | v7 | Código completo publicado (18 archivos originales verificados) |
+| [Manual del corrector](corrector-local/LEEME.txt) | v7 | Publicado |
+| [Pruebas y compilación Windows](.github/workflows/windows.yml) | v7 | Código publicado; consultar Actions para el resultado de la compilación |
+| SCORM 1.2 para AulaTIC | v5.1, optimizados para portátiles de 13 pulgadas | Pendientes de transferir los seis paquetes y sus fuentes |
+| Materiales didácticos | Edición profesional | Pendientes de transferir |
+| Programación didáctica individual | 2026/2027 | Pendiente de transferir |
 
-La publicación inicial establece esta estructura y sus instrucciones. Comprueba los archivos presentes en la rama main antes de descargarlos.
+El código fuente del corrector está disponible en la rama main. Los materiales y SCORM todavía no se encuentran en este repositorio. Véase [inventario de publicación](documentacion/INVENTARIO_PUBLICACION.md).
 
-## Utilización
+## Aplicación local del ponente
 
-1. Importar cada ZIP SCORM por separado en AulaTIC. No importar el ZIP maestro como una actividad.
-2. Los participantes completan las prácticas y entregan sus evidencias JSON y los documentos que correspondan en las tareas privadas de AulaTIC.
-3. En Windows, seguir el archivo LEEME.txt del corrector. Ejecutar INSTALAR_WINDOWS.bat una vez e INICIAR_WINDOWS.bat para abrirlo.
-4. El ponente importa las entregas, revisa las rúbricas y devuelve la retroalimentación individual por AulaTIC.
-5. La compilación Windows puede realizarse con CREAR_PORTABLE_WINDOWS.bat. No se necesita Ubuntu ni alojamiento web.
+Descargar o clonar el repositorio. Abrir `corrector-local/`, instalar Python 3.11 o 3.12 con Tcl/Tk, ejecutar `INSTALAR_WINDOWS.bat` y después `INICIAR_WINDOWS.bat`. No requiere Ubuntu, servidor web, alojamiento ni túneles. La instalación inicial de dependencias necesita Internet. La base de datos queda en `%LOCALAPPDATA%\IAADG_Local\curso.sqlite`.
 
-## Privacidad y evaluación
+El alumnado exporta evidencias JSON y entrega los originales en AulaTIC. El ponente descarga las entregas y las importa, revisa las rúbricas y devuelve la retroalimentación individual. AulaTIC sigue siendo el registro oficial. La corrección cualitativa con API es opcional, requiere autorización y confirmación; la calificación definitiva corresponde al ponente.
 
-El repositorio es público. No incorporar censos cumplimentados, trabajos reales, calificaciones, bases SQLite, copias privadas, claves API ni credenciales. La corrección cualitativa mediante API es opcional, requiere autorización y revisión humana; no publica notas definitivas. AulaTIC sigue siendo el registro oficial. La aplicación local puede utilizarse sin API.
+## Compilación Windows
+
+El [workflow de GitHub Actions](.github/workflows/windows.yml) ejecuta las pruebas con datos ficticios y compila el corrector y el extractor documental. Tras una ejecución satisfactoria, descargar el artefacto `IAADG_Local_Windows` desde [Actions](https://github.com/atreyu1968/cursoiadocentes/actions). Conservar toda la carpeta extraída. Alternativamente, ejecutar `CREAR_PORTABLE_WINDOWS.bat` después de preparar las dependencias.
+
+La existencia de un artefacto no acredita por sí sola el funcionamiento completo de su interfaz en Windows. Las pruebas reales en AulaTIC y la validación del ejecutable siguen pendientes hasta que se realicen y documenten.
+
+## Privacidad y derechos
+
+Repositorio público: no publicar censos cumplimentados, trabajos reales, calificaciones, bases SQLite, copias privadas, claves API ni credenciales. La plantilla de censo incluida está vacía. Las reglas de exclusión son una ayuda, no un sustituto de la revisión antes de publicar.
+
+Los materiales y su reutilización quedan sujetos a los derechos y condiciones aplicables a la actividad formativa. No se concede aquí una licencia general de redistribución sin autorización expresa.
 
 ## Estado de validación
 
-El código v6 se ha probado con datos ficticios en Linux. Los talleres se han probado con una API SCORM simulada. Quedan pendientes las pruebas de integración real en AulaTIC y la validación del ejecutable en Windows. El umbral operativo de 70 puntos no sustituye las condiciones oficiales de certificación.
-
-Los materiales y su reutilización quedan sujetos a los derechos y condiciones aplicables a la actividad formativa. No se concede aquí una licencia general de redistribución sin autorización expresa.
+Corrector v7: 17 pruebas superadas y una omitida en Linux; comprobar los resultados de Windows en Actions. SCORM v5.1 probado con API SCORM simulada en distintos tamaños de ventana. El umbral operativo de 70 puntos no sustituye las condiciones oficiales de certificación. Véase [historial](CHANGELOG.md).
