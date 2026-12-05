@@ -23,6 +23,8 @@ El código fuente del corrector está disponible en la rama main. Los materiales
 - Seis cuestionarios recuperados: 90 preguntas por unidad, 30 por intento y hasta tres repeticiones; aprobación estrictamente superior al 70 % (22/30). Pruebas de interacción y puntuación simulada superadas. Pendientes de validación real en AulaTIC.
 - Prueba de volumen con datos ficticios: 360 entregas, 360 reimportaciones duplicadas rechazadas, 360 retroalimentaciones, 60 PDF individuales y copia SQLite correctos.
 
+- [Talleres v5.3 e identificación automática de AulaTIC](documentacion/IDENTIFICACION_AULATIC_v53.md): seis paquetes candidatos generados y pruebas simuladas superadas; compilación Windows actualizada. Binarios de los talleres pendientes de transferencia y piloto real.
+
 ## Aplicación local del ponente
 
 Descargar o clonar el repositorio. Abrir `corrector-local/`, instalar Python 3.11 o 3.12 con Tcl/Tk, ejecutar `INSTALAR_WINDOWS.bat` y después `INICIAR_WINDOWS.bat`. No requiere Ubuntu, servidor web, alojamiento ni túneles. La instalación inicial de dependencias necesita Internet. La base de datos queda en `%LOCALAPPDATA%\IAADG_Local\curso.sqlite`.
