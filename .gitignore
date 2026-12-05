@@ -1,0 +1,28 @@
+# Datos privados y credenciales
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+**/curso.sqlite*
+**/entregas/
+**/retroalimentaciones/
+**/backups/
+**/datos-privados/
+**/censo_real.csv
+# Entornos y compilaciones
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec
+.DS_Store
+Thumbs.db
