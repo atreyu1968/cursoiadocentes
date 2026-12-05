@@ -9,7 +9,7 @@ Curso de formación permanente del profesorado de Formación Profesional en Cana
 | [Corrector local](corrector-local/) | v7 | Código completo publicado (18 archivos originales verificados) |
 | [Manual del corrector](corrector-local/LEEME.txt) | v7 | Publicado |
 | [Pruebas y compilación Windows](.github/workflows/windows.yml) | v7 | [Compilación Windows satisfactoria](https://github.com/atreyu1968/cursoiadocentes/actions/runs/47573411198); piloto gráfico pendiente |
-| SCORM 1.2 para AulaTIC | v5.1, optimizados para portátiles de 13 pulgadas | Originales recuperados; pendientes de revisión de privacidad y transferencia binaria |
+| SCORM 1.2 para AulaTIC | v5.1, optimizados para portátiles de 13 pulgadas | Originales recuperados; paquete de publicación verificado, transferencia binaria pendiente |
 | Materiales didácticos | Edición profesional | Pendientes de transferir |
 | Programación didáctica individual | 2026/2027 | Pendiente de transferir |
 
@@ -18,8 +18,9 @@ El código fuente del corrector está disponible en la rama main. Los materiales
 ## Avance de la edición candidata
 
 - [Estado técnico y pruebas](documentacion/ESTADO_DESARROLLO_2026-12-05.md).
-- [Selector curricular candidato v5.2](desarrollo/curriculum-ui.js): recupera cuatro ciclos y 2.428 criterios; falta publicar el catálogo y los paquetes revisados. No sustituir los v5.1 antes de la aceptación.
-- Seis cuestionarios recuperados: 90 preguntas por unidad, 30 por intento y hasta tres repeticiones; aprobación estrictamente superior al 70 % (22/30). Pendientes de validación real en AulaTIC.
+- [Validación interactiva de los seis talleres y 24 intentos de evaluación](documentacion/VALIDACION_INTERACTIVA_RC.md): superadas en entorno aislado con API SCORM simulada; piloto real pendiente.
+- [Selector curricular candidato v5.2](desarrollo/curriculum-ui.js): recupera cuatro ciclos y 2.428 criterios; el selector ha superado las pruebas de interacción aislada; falta transferir el catálogo y los paquetes. No sustituir los v5.1 antes de la aceptación.
+- Seis cuestionarios recuperados: 90 preguntas por unidad, 30 por intento y hasta tres repeticiones; aprobación estrictamente superior al 70 % (22/30). Pruebas de interacción y puntuación simulada superadas. Pendientes de validación real en AulaTIC.
 - Prueba de volumen con datos ficticios: 360 entregas, 360 reimportaciones duplicadas rechazadas, 360 retroalimentaciones, 60 PDF individuales y copia SQLite correctos.
 
 ## Aplicación local del ponente
