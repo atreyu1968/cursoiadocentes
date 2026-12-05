@@ -3,6 +3,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 import evaluacion as ev
 import identity
+import budget
 ROOT=Path(__file__).parent
 CODES=[f'P{i:02}' for i in range(1,61)]
 LABELS=['Adecuación curricular','Calidad y aplicabilidad','Verificación y uso responsable']
@@ -30,6 +31,7 @@ class Store:
         self.c=sqlite3.connect(self.path); self.c.row_factory=sqlite3.Row; self.c.execute('PRAGMA foreign_keys=ON')
         self.c.executescript('''CREATE TABLE IF NOT EXISTS roster(project TEXT PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY,project TEXT,unit INTEGER,revision INTEGER,hash TEXT,state TEXT,created TEXT, UNIQUE(project,unit,revision)); CREATE TABLE IF NOT EXISTS docs(vid INTEGER,idx INTEGER,name TEXT,sha TEXT,raw BLOB,extracted TEXT,PRIMARY KEY(vid,idx),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS decisions(vid INTEGER,kind TEXT,seq INTEGER,payload TEXT,created TEXT,PRIMARY KEY(vid,kind,seq),FOREIGN KEY(vid) REFERENCES versions(id)); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,created TEXT,action TEXT,vid INTEGER);''')
         identity.install(self)
+        budget.install(self)
         self.c.execute('CREATE TABLE IF NOT EXISTS api_usage(id INTEGER PRIMARY KEY, vid INTEGER NOT NULL, model TEXT NOT NULL, input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, cached_tokens INTEGER NOT NULL, created TEXT NOT NULL, FOREIGN KEY(vid) REFERENCES versions(id))')
         self.c.commit()
     def name(self,p):
@@ -84,6 +86,7 @@ class Store:
         if old:return old
         if not key.strip() or not model.strip():raise ValueError('Configura el modelo y la clave.')
         d=[{'name':x['name'],**json.loads(x['extracted'])} for x in self.documents(vid)]
+        budget.before_request(self,vid)
         result=ev.evaluate({'version':s['v'],'data':{k:v for k,v in s['data'].items() if k!='project'},'prompts':s['p']},key,model,d,usage_callback=lambda usage:self.record_usage(vid,model,usage))
         if not ev.valid_result(result):raise ValueError('La respuesta de IA no es válida.')
         self.ensure_current(vid)
