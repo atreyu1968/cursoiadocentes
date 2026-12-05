@@ -1,0 +1,23 @@
+test_ambiguous (test_bulk.BulkTest.test_ambiguous) ... ok
+test_old_version_conflict (test_bulk.BulkTest.test_old_version_conflict) ... ok
+test_pending_subsanation (test_bulk.BulkTest.test_pending_subsanation) ... ok
+test_proposals_and_export (test_bulk.BulkTest.test_proposals_and_export) ... ok
+test_roster_atomic (test_bulk.BulkTest.test_roster_atomic) ... ok
+test_traversal (test_bulk.BulkTest.test_traversal) ... ok
+test_zip_folder_docs (test_bulk.BulkTest.test_zip_folder_docs) ... ok
+test_ai_mock (test_local.Test.test_ai_mock) ... ok
+test_annex (test_local.Test.test_annex) ... ok
+test_feedback_report_backup (test_local.Test.test_feedback_report_backup) ... ok
+test_history (test_local.Test.test_history) ... ok
+test_invalid (test_local.Test.test_invalid) ... ok
+test_six (test_local.Test.test_six) ... ok
+test_bulk_reports (test_v7.TestV7.test_bulk_reports) ... ok
+test_no_plaintext_fallback (test_v7.TestV7.test_no_plaintext_fallback) ... ok
+test_real_dpapi (test_v7.TestV7.test_real_dpapi) ... skipped 'DPAPI solo disponible en Windows'
+test_roundtrip_simulated (test_v7.TestV7.test_roundtrip_simulated) ... ok
+test_validate (test_v7.TestV7.test_validate) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 7.276s
+
+OK (skipped=1)

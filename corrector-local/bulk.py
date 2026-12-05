@@ -1,0 +1,147 @@
+"""Local-only bulk import. No file execution, no archive extraction to supplied paths."""
+import csv, io, json, zipfile, stat, tempfile
+from pathlib import Path, PurePosixPath
+from local import CODES, state_clean, evidence_hash, score, grade_clean
+import evaluacion as ev
+MAX_TOTAL=250_000_000
+MAX_FILES=3000
+DOCS={'.pdf','.docx','.xlsx'}
+
+def roster(store, rows):
+    seen=set(); cleaned=[]
+    for r in rows:
+        p=str(r.get('Proyecto','')).strip().upper(); name=str(r.get('Nombre','')).strip()
+        if p not in CODES or p in seen or len(name)>200:raise ValueError('Código duplicado/no válido o nombre demasiado largo: '+p)
+        seen.add(p)
+        if name:cleaned.append((p,name))
+    if not cleaned:raise ValueError('Censo vacío.')
+    with store.c:
+        store.c.executemany('INSERT INTO roster(project,name) VALUES(?,?) ON CONFLICT(project) DO UPDATE SET name=excluded.name',cleaned)
+    return len(cleaned)
+
+def roster_csv(store,path):
+    raw=Path(path).read_bytes()
+    if len(raw)>100000:raise ValueError('CSV demasiado grande.')
+    return roster(store,csv.DictReader(io.StringIO(raw.decode('utf-8-sig')),delimiter=';'))
+
+def scan(source):
+    """Return groups in memory, without trusting Moodle folder names as identity."""
+    source=Path(source);entries=[];errors=[];total=0;blocked=set()
+    def add(name,read,size):
+        nonlocal total
+        if len(entries)>=MAX_FILES:raise ValueError('Demasiados archivos.')
+        suffix=PurePosixPath(name).suffix.lower()
+        if suffix not in DOCS|{'.json'}:return
+        total+=size
+        if total>MAX_TOTAL:raise ValueError('Límite total de 250 MB superado; divide el lote.')
+        if size>2_000_000 or size<=0:errors.append(name+': archivo vacío o superior a 2 MB');blocked.add(str(PurePosixPath(name).parent));return
+        entries.append((name,read()))
+    if source.is_dir():
+        for p in sorted(source.rglob('*')):
+            if p.is_symlink() or not p.is_file():continue
+            add(p.relative_to(source).as_posix(),p.read_bytes,p.stat().st_size)
+    else:
+        with zipfile.ZipFile(source) as z:
+            if len(z.infolist())>MAX_FILES:raise ValueError('Demasiadas entradas ZIP.')
+            seen=set()
+            for i in z.infolist():
+                n=i.filename.replace('\\','/');p=PurePosixPath(n)
+                if i.is_dir():continue
+                if p.is_absolute() or '..' in p.parts or ':' in n or n in seen or stat.S_ISLNK(i.external_attr>>16) or i.flag_bits&1:raise ValueError('ZIP con rutas, duplicados, enlaces o cifrado no admitidos.')
+                seen.add(n);add(n,lambda i=i:z.read(i),i.file_size)
+    dirs={}
+    for name,raw in entries:dirs.setdefault(str(PurePosixPath(name).parent),[]).append((name,raw))
+    groups=[]
+    for folder,files in dirs.items():
+        states=[];docs=[]
+        for name,raw in files:
+            if name.lower().endswith('.json'):
+                try:states.append((name,state_clean(json.loads(raw.decode('utf-8-sig')))))
+                except Exception as e:errors.append(name+': '+str(e))
+            else:docs.append((name,raw))
+        if not states:
+            if docs:errors.append(folder+': anexos sin JSON finalizado; no asociados.')
+            continue
+        # Any additional JSON, even invalid, makes automatic attachment ambiguous.
+        ambiguous=folder in blocked or sum(n.lower().endswith('.json') for n,_ in files)!=1 or len(docs)>3
+        if docs and ambiguous:errors.append(folder+': anexos no asociados (varios JSON, archivo rechazado o más de tres anexos).')
+        for name,s in states:groups.append(dict(name=name,state=s,docs=[] if ambiguous else docs))
+    return groups,errors
+
+def import_groups(store,groups):
+    log=[];counts=dict(new=0,duplicate=0,conflict=0,error=0)
+    # Never infer chronology when multiple differing submissions target same project/retake.
+    hashes={}
+    for g in groups:
+        s=g['state'];key=(s['data']['project'].strip().upper(),ev.unit_of(s['v']));hashes.setdefault(key,[]).append(g)
+    for key,gs in hashes.items():
+        if len(gs)>1:
+            counts['conflict']+=len(gs);log.append(f'{key}: varias entregas en el lote; importa individualmente en orden oficial.');continue
+        g=gs[0];s=g['state'];cur=store.current(*key)
+        if cur and cur['hash']!=evidence_hash(s):
+            counts['conflict']+=1;log.append(g['name']+': ya existe otra versión vigente; revisar cronología e importar individualmente.');continue
+        try:
+            vid,new=store.import_state(s)
+            if cur:vid=cur['id']
+            counts['new' if new else 'duplicate']+=1
+            if g['docs']:
+                if not new:
+                    log.append(g['name']+': JSON ya registrado; los anexos no se cambian automáticamente.');continue
+                with tempfile.TemporaryDirectory() as td:
+                    paths=[]
+                    for i,(name,raw) in enumerate(g['docs']):
+                        p=Path(td)/str(i)/PurePosixPath(name).name;p.parent.mkdir();p.write_bytes(raw);paths.append(p)
+                    store.annex(vid,paths)
+            log.append(g['name']+': '+('importado' if new else 'duplicado'))
+        except Exception as e:counts['error']+=1;log.append(g['name']+': '+str(e)+' (si se importó el JSON, permanece guardado).')
+    return counts,log
+
+def candidates(store,mode):
+    out=[]
+    for p in CODES:
+        for u in range(1,7):
+            r=store.current(p,u)
+            if not r:continue
+            a=store.decision(r['id'],'ai');g=store.decision(r['id'],'grade')
+            if not g and ((mode=='ai' and not a) or (mode=='grade' and a and ev.valid_result(a))):out.append(r)
+    return out
+
+def proposed_grade(store,vid):
+    store.ensure_current(vid)
+    if store.decision(vid,'grade'):raise ValueError('Ya existe una valoración docente.')
+    a=store.decision(vid,'ai')
+    if not ev.valid_result(a):raise ValueError('No existe una propuesta válida.')
+    levels=[d['level'] for d in a['dimensions']]
+    note=a['summary']+'\n\n'+'\n'.join(f'{i+1}. {d["evidence"]} | Mejora: {d["improvement"]}' for i,d in enumerate(a['dimensions']))
+    note+='\nPendientes: '+('; '.join(a['pending']) or 'Ninguno indicado por IA.')
+    return grade_clean(dict(levels=levels,status='validada' if sum(x*y for x,y in zip(levels,[10,10,5]))>=70 and not a['pending'] else 'subsanar',note=note[:6000]))
+
+def export_feedback(store,path):
+    count=0
+    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
+        for p in CODES:
+            for u in range(1,7):
+                r=store.current(p,u)
+                if r and store.decision(r['id'],'grade'):
+                    z.writestr(f'{p}/R{u}_v{r["revision"]}_retroalimentacion.json',json.dumps(store.feedback(r['id']),ensure_ascii=False,indent=2));count+=1
+    return count
+
+def export_reports(store,path,received_only=True):
+    """Private ZIP with individual PDFs and a summary CSV, atomic replacement."""
+    import os
+    dest=Path(path)
+    if dest.resolve()==store.path.resolve():raise ValueError('El destino no puede ser la base de datos.')
+    codes=[p for p in CODES if not received_only or any(store.current(p,u) for u in range(1,7))]
+    if not codes:raise ValueError('No hay entregas registradas para generar informes.')
+    with tempfile.TemporaryDirectory(dir=dest.parent) as td:
+        root=Path(td); archive=root/'informes.zip'; summary=root/'seguimiento.csv'
+        store.export_csv(summary)
+        with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
+            for p in codes:
+                f=root/f'Informe_{p}.pdf';store.report(p,f);z.write(f,f'{p}/{f.name}')
+            z.write(summary,'seguimiento_privado.csv')
+            z.writestr('LEEME.txt','DOCUMENTACIÓN PRIVADA DEL PONENTE. No publicar. Distribuir exclusivamente el PDF correspondiente a cada participante. El CSV general es de uso interno.\n')
+        with zipfile.ZipFile(archive) as z:
+            if z.testzip():raise ValueError('Error de integridad del ZIP.')
+        os.replace(archive,dest)
+    return len(codes)
