@@ -29,6 +29,10 @@ Descargar o clonar el repositorio. Abrir `corrector-local/`, instalar Python 3.1
 
 El alumnado exporta evidencias JSON y entrega los originales en AulaTIC. El ponente descarga las entregas y las importa, revisa las rúbricas y devuelve la retroalimentación individual. AulaTIC sigue siendo el registro oficial. La corrección cualitativa con API es opcional, requiere autorización y confirmación; la calificación definitiva corresponde al ponente.
 
+### Decisión de arquitectura definitiva
+
+El ponente ha descartado expresamente incorporar modelos de IA ejecutados en el propio ordenador. No se desarrollará un motor de inferencia local ni se exigirá GPU, Ollama u otro gestor de modelos. La aplicación, la base de datos, la importación, la revisión de rúbricas y los informes permanecen en Windows local. La IA cualitativa se ofrece exclusivamente mediante una API externa compatible, opcional y configurada por el ponente; requiere conexión a Internet y autorización para enviar el contenido pertinente. Sin API, se mantiene la evaluación manual y la gestión local. No se necesita desplegar ningún servidor propio.
+
 ## Compilación Windows
 
 El [workflow de GitHub Actions](.github/workflows/windows.yml) ejecuta las pruebas con datos ficticios y compila el corrector y el extractor documental. Tras una ejecución satisfactoria, descargar el artefacto `IAADG_Local_Windows` desde [Actions](https://github.com/atreyu1968/cursoiadocentes/actions). Conservar toda la carpeta extraída. Alternativamente, ejecutar `CREAR_PORTABLE_WINDOWS.bat` después de preparar las dependencias.
