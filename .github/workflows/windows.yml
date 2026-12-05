@@ -1,0 +1,64 @@
+name: Corrector local - pruebas y compilación Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'corrector-local/**'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que se ha publicado el código
+        id: source
+        shell: pwsh
+        run: |
+          $required = @('app.py','local.py','bulk.py','batch_ui.py','evaluacion.py','extract.py','schemas.json','requirements.txt','test_local.py','test_bulk.py')
+          $missing = @($required | Where-Object { !(Test-Path "corrector-local/$_") })
+          if ($missing.Count -gt 0) {
+            Write-Host "Publicación pendiente: $($missing -join ', ')"
+            Add-Content $env:GITHUB_OUTPUT 'ready=false'
+          } else {
+            Add-Content $env:GITHUB_OUTPUT 'ready=true'
+          }
+      - uses: actions/setup-python@v5
+        if: steps.source.outputs.ready == 'true'
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        if: steps.source.outputs.ready == 'true'
+        working-directory: corrector-local
+        run: python -m pip install -r requirements.txt 'pyinstaller>=6,<7'
+      - name: Pruebas automatizadas con datos ficticios
+        if: steps.source.outputs.ready == 'true'
+        working-directory: corrector-local
+        run: python -m unittest discover -v -p 'test_*.py'
+      - name: Compilar aplicación y extractor
+        if: steps.source.outputs.ready == 'true'
+        working-directory: corrector-local
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name IAADG_Local --add-data 'schemas.json;.' --collect-all reportlab app.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m PyInstaller --noconfirm --onefile --console --name extract_worker --collect-all pypdf extract.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item dist/extract_worker.exe dist/IAADG_Local/extract_worker.exe
+      - name: Comprobar ejecutables y extractor
+        if: steps.source.outputs.ready == 'true'
+        working-directory: corrector-local
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/IAADG_Local/IAADG_Local.exe) -or !(Test-Path dist/IAADG_Local/extract_worker.exe)) { throw 'Faltan ejecutables' }
+          python -c "import io,zipfile,subprocess,json; b=io.BytesIO(); z=zipfile.ZipFile(b,'w'); z.writestr('word/document.xml','<document/>'); z.close(); r=subprocess.run(['dist/IAADG_Local/extract_worker.exe','.docx'],input=b.getvalue(),capture_output=True,timeout=60,check=True); assert 'text' in json.loads(r.stdout)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          name: IAADG_Local_Windows
+          path: corrector-local/dist/IAADG_Local/
+          if-no-files-found: error
+          retention-days: 30
