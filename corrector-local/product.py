@@ -42,7 +42,7 @@ def mark(field,value):
         if value not in field['options']:raise ValueError('Respuesta fuera de opciones')
         return value==field['answer']
     return normal(value)==normal(field['answer'])
-def recalculate(bank,delivery):
+def recalculate_details(bank,delivery):
     tasks,coverage=check_bank(bank)
     if not isinstance(delivery,dict) or delivery.get('format')!='IAADG-portfolio-v2' or delivery.get('final') is not True or delivery.get('bank')!=bank['id'] or delivery.get('version')!=bank['version'] or delivery.get('fingerprint')!=bank['fingerprint']:raise ValueError('Entrega no final o incompatible')
     if not isinstance(delivery.get('code'),str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,40}',delivery['code']):raise ValueError('Código inválido')
@@ -59,7 +59,28 @@ def recalculate(bank,delivery):
             points[t['ce']][i]+=sum(mark(f,answers[f['id']]) for f in t['fields'])/len(t['fields'])
         if a['attempts']==1 and a['first']!=a['last']:raise ValueError('Primer intento incoherente')
     weights=bank['weights'];total=sum(weights.values())
-    return [round(100*sum(points[k][i]/coverage[k]*weights[k] for k in coverage)/total,6) for i in range(2)]
+    return {'total':[round(100*sum(points[k][i]/coverage[k]*weights[k] for k in coverage)/total,6) for i in range(2)],'criteria':{k:[round(100*points[k][i]/coverage[k],6) for i in range(2)] for k in coverage}}
+def recalculate(bank,delivery):
+    return recalculate_details(bank,delivery)['total']
+def verify_csv(raw,bank,expected):
+    """Verify the exported global and criterion scores against both original demos."""
+    if len(expected)!=2:raise ValueError('Se requieren dos entregas de prueba válidas con códigos distintos para contrastar el CSV.')
+    reader=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')),delimiter=';')
+    headers=['Código','Primera /100','Última /100']+[k+' '+suffix for k in bank['criteria'] for suffix in ('primera','última')]
+    actual=reader.fieldnames or []
+    if len(actual)!=len(headers) or set(actual)!=set(headers):raise ValueError('CSV: faltan columnas de calificación global o por criterio, o hay columnas duplicadas.')
+    seen=set()
+    for row in reader:
+        code=row.get('Código')
+        if None in row or code not in expected or code in seen:raise ValueError('CSV: códigos ajenos, repetidos o columnas inconsistentes. Exporta únicamente las dos entregas de prueba adjuntas.')
+        seen.add(code);d=expected[code];scores={'Primera /100':d['total'][0],'Última /100':d['total'][1]}
+        for k,values in d['criteria'].items():scores[k+' primera'],scores[k+' última']=values
+        for key,value in scores.items():
+            try:n=float((row.get(key) or '').strip().replace(',','.'))
+            except (TypeError,ValueError):raise ValueError(f'CSV: puntuación no numérica de {code}, {key}.')
+            if not math.isfinite(n) or not 0<=n<=100 or abs(n-value)>.005001:raise ValueError(f'CSV: puntuación discrepante de {code}, {key}. Esperada {value:.2f}.')
+    if seen!=set(expected):raise ValueError('CSV: faltan participantes de las entregas de prueba.')
+    return len(seen)
 def inspect(raw):
     files={};warnings=['Inventario y recálculo estáticos: no acreditan la ejecución, autoría, validez curricular ni corrección de las soluciones. No se ejecutan archivos.']
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -82,14 +103,17 @@ def inspect(raw):
             try:
                 b=json.loads(files[name].decode('utf-8-sig')) if name.endswith('.json') else bank_of(files[name]);tasks,coverage=check_bank(b);banks.append((name,b));text.append(f'{name}: {len(tasks)} actividades; cobertura {coverage}; versión {b["version"]}')
             except (ValueError,TypeError,KeyError,AttributeError) as e:warnings.append(f'{name}: comprobación estática fallida ({type(e).__name__})')
-    issues=[]
+    issues=[];csv_expected={}
     if banks:
         b=banks[0][1]
         if any(other!=b for _,other in banks):issues.append('Los bancos contenidos en los archivos no coinciden.')
         for name in ('entrega_demo.json','entrega_correcta.json','entrega_con_errores.json'):
             if name in files:
                 try:
-                    d=json.loads(files[name].decode('utf-8-sig'));s=recalculate(b,d);text.append(f'{name}: primera {s[0]} /100; última {s[1]} /100, recalculadas')
+                    d=json.loads(files[name].decode('utf-8-sig'));detail=recalculate_details(b,d);s=detail['total'];text.append(f'{name}: primera {s[0]} /100; última {s[1]} /100, recalculadas')
+                    if name in ('entrega_correcta.json','entrega_con_errores.json'):
+                        if d['code'] in csv_expected:issues.append('Las dos entregas de prueba deben tener códigos distintos.')
+                        csv_expected[d['code']]=detail
                     if name=='entrega_correcta.json' and s!=[100,100]:issues.append('La entrega correcta no obtiene 100 en ambos intentos.')
                     if name=='entrega_con_errores.json' and s[0]>=100:issues.append('La entrega con errores no presenta error en primer intento.')
                 except (ValueError,TypeError,KeyError,AttributeError):issues.append(f'{name}: entrega inválida o incompatible.')
@@ -97,9 +121,9 @@ def inspect(raw):
         if name in files and not any(k==name for k,_ in banks):issues.append(f'{name}: no se pudo comprobar el banco.')
     if 'calificaciones.csv' in files:
         try:
-            rows=list(csv.reader(io.StringIO(files['calificaciones.csv'].decode('utf-8-sig')),delimiter=';'))
-            if len(rows)<3 or len(rows[0])<3:issues.append('CSV sin dos filas de resultados.')
-            else:text.append(f'CSV: {len(rows)-1} filas de datos; verificar correspondencia con los informes.')
-        except (UnicodeError,csv.Error):issues.append('CSV no legible.')
+            if not banks:raise ValueError('No hay banco válido para contrastar el CSV.')
+            n=verify_csv(files['calificaciones.csv'],banks[0][1],csv_expected)
+            text.append(f'CSV: {n} entregas; notas globales y de todos los CE contrastadas con las respuestas.')
+        except (UnicodeError,csv.Error,ValueError,TypeError) as e:issues.append('CSV: '+str(e)[:600])
     warnings+=issues
     return {'text':'\n'.join(text)[:24000],'warnings':warnings,'product_files':sorted(files),'product_issues':issues}

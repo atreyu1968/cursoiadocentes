@@ -77,9 +77,13 @@ class Store:
     def product_pending(self,vid):
         r=self.row(vid);state=json.loads(r['state']);need=product.REQUIRED.get(r['unit'],set()) if state['v'].endswith('-2') else set()
         if not need:return []
-        found=set();issues=[]
+        products=[];issues=[]
         for doc in self.documents(vid):
-            info=json.loads(doc['extracted']);found.update(info.get('product_files',[]));issues.extend(info.get('product_issues',[]))
+            info=json.loads(doc['extracted'])
+            if 'product_files' in info:products.append(info)
+        if len(products)>1:return ['Adjunta un único ZIP de producto completo; no se aceptan componentes repartidos entre varios ZIP.']
+        found=set(products[0]['product_files']) if products else set()
+        if products:issues.extend(products[0].get('product_issues',[]))
         missing=sorted(need-found)
         return (['Faltan archivos obligatorios: '+', '.join(missing)] if missing else [])+issues
     def grade(self,vid,g):
