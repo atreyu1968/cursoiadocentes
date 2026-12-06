@@ -4,7 +4,7 @@ Curso de formación permanente del profesorado de Formación Profesional en Cana
 
 ## Edición v6.1 · Ampliación práctica (candidata)
 
-[Editor visual, plantillas profesionales, variantes individuales y pruebas](documentacion/AMPLIACION_PORTAFOLIOS_V61.md). Se mantiene la pareja estándar y la evaluación de v6. Los seis talleres actualizados y la distribución de 60 variantes están empaquetados fuera del repositorio. La publicación autenticada de materiales y el piloto real continúan pendientes.
+[Editor visual, plantillas profesionales, variantes individuales y pruebas](documentacion/AMPLIACION_PORTAFOLIOS_V61.md). Se mantiene la pareja estándar y la evaluación de v6. El [generador visual HTML](curso-portafolios-v6-1/generador/Generador_Portafolios_IAADG.html) y su [guía](curso-portafolios-v6-1/generador/Guia_v6_1.html) están publicados y sus blobs Git coinciden con los originales. Los otros 59 archivos públicos (fuentes auxiliares, PDF, PNG y talleres ZIP) están preparados para completar la publicación autenticada; consulta [el procedimiento de publicación](documentacion/PUBLICACION_V61.md). Los cuestionarios evaluables y bancos reservados permanecen fuera del repositorio. Piloto real de AulaTIC pendiente.
 
 ## Edición v6 · Portafolio operativo (candidata)
 
@@ -25,7 +25,7 @@ Curso de formación permanente del profesorado de Formación Profesional en Cana
 | Materiales didácticos | Edición profesional | Pendientes de transferir |
 | Programación didáctica individual | 2026/2027 | Pendiente de transferir |
 
-El código fuente del corrector está disponible en la rama main. Los materiales y SCORM todavía no se encuentran en este repositorio. Véase [inventario de publicación](documentacion/INVENTARIO_PUBLICACION.md).
+El código fuente del corrector y el generador visual v6.1 con su guía están disponibles en main. La transferencia de los PDF, PNG y SCORM sigue pendiente; los estados históricos anteriores no describen la edición v6.1. Véase [inventario de publicación](documentacion/INVENTARIO_PUBLICACION.md).
 
 ## Avance de la edición candidata
 
