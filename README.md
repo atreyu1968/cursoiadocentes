@@ -2,6 +2,10 @@
 
 Curso de formación permanente del profesorado de Formación Profesional en Canarias: 30 horas, seis unidades, 12 horas de videoconferencia y 18 de trabajo autónomo. Los 60 participantes desarrollan seis retos estrictamente individuales sobre su propia programación y unidad de trabajo.
 
+## Edición v6.1 · Ampliación práctica (candidata)
+
+[Editor visual, plantillas profesionales, variantes individuales y pruebas](documentacion/AMPLIACION_PORTAFOLIOS_V61.md). Se mantiene la pareja estándar y la evaluación de v6. Los seis talleres actualizados y la distribución de 60 variantes están empaquetados fuera del repositorio. La publicación autenticada de materiales y el piloto real continúan pendientes.
+
 ## Edición v6 · Portafolio operativo (candidata)
 
 **La edición v6 sustituye la propuesta de impartición v5.3.** El producto obligatorio es un banco JSON, un portafolio del alumnado operativo y un corrector automático independiente. Véase [informe de reestructuración y validación v6](documentacion/CIERRE_PORTAFOLIOS_V6.md). Código del corrector v6 publicado y [compilación Windows satisfactoria](https://github.com/atreyu1968/cursoiadocentes/actions/runs/47584345453). Los materiales binarios están empaquetados fuera del repositorio y requieren publicación autenticada; piloto AulaTIC y validación pedagógica pendientes. Los apartados históricos siguientes describen las ediciones anteriores.
