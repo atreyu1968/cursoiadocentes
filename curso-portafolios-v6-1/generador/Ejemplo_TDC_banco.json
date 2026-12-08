@@ -1,0 +1,2147 @@
+{
+  "id": "TDC0443-RA1-UT01",
+  "version": "1.0",
+  "title": "Recepción, comprobación y archivo de documentación soporte",
+  "module": "0443 · Tratamiento de la Documentación Contable",
+  "source": "https://www.boe.es/eli/es/rd/2009/10/30/1631",
+  "criteria": {
+    "RA1.a": "Identificación de documentos soporte",
+    "RA1.b": "Comprobación de controles internos",
+    "RA1.c": "Propuestas de subsanación",
+    "RA1.d": "Clasificación documental",
+    "RA1.e": "Seguridad y confidencialidad",
+    "RA1.f": "Archivo de documentación soporte",
+    "RA1.g": "Orden y limpieza del espacio de trabajo (simulación digital)"
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "title": "Compra ordinaria",
+      "supplier": "Atlántico Demo",
+      "date": "2027-01-12",
+      "item": "Archivadores",
+      "docs": [
+        [
+          "Pedido",
+          "P-001",
+          "10 × 20.00 €"
+        ],
+        [
+          "Albarán",
+          "A-001",
+          "10 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-001",
+          "10 × 20.00 € | Base 200.00 € | IGIC 14.00 € | Total 214.00 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "Consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-001",
+          "No registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C01-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Albarán",
+                "Factura",
+                "Presupuesto",
+                "Pedido"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-001"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 200.0
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 14.0
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 214.0
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C01-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Remitir a revisión",
+              "options": [
+                "Bloquear",
+                "Remitir a revisión"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: ninguna en los controles previstos. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C01-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "No procede",
+                "Solicitar comprobación y rectificación",
+                "Modificar el original sin autorización"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Cambiar el pedido retrospectivamente",
+                "No procede",
+                "Contrastar con compras y pedir rectificación"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Solicitar autorización al responsable",
+                "Firmar por otra persona",
+                "No procede"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Bloquear y cotejar registro anterior",
+                "Registrar otra vez",
+                "No procede"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C01-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "TESORERÍA",
+                "COMPRAS",
+                "VENTAS"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-01"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "REVISADO",
+              "options": [
+                "CONTABILIZADO",
+                "PENDIENTE",
+                "REVISADO"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C01-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Solo personal autorizado",
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Red social pública",
+                "Correo personal de un tercero",
+                "Canal institucional autorizado"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Carpeta pública",
+                "Ubicación institucional protegida",
+                "Dispositivo ajeno sin permiso"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C01-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-01/C01"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-001.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "REVISADO",
+              "options": [
+                "CONTABILIZADO",
+                "PENDIENTE",
+                "REVISADO"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C01-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos",
+                "Dejar todo en Descargas"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Dejar sesión abierta",
+                "Compartir contraseña",
+                "Cerrar o bloquear la sesión"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Separar en la bandeja de incidencias",
+                "Mezclar con los revisados",
+                "Desechar las facturas"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Entrega parcial",
+      "supplier": "Teide Demo",
+      "date": "2027-01-15",
+      "item": "Cajas de archivo",
+      "docs": [
+        [
+          "Pedido",
+          "P-002",
+          "5 × 30.00 €"
+        ],
+        [
+          "Albarán",
+          "A-002",
+          "4 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-002",
+          "5 × 30.00 € | Base 150.00 € | IGIC 10.50 € | Total 160.50 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "No consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-002",
+          "No registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C02-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Pedido",
+                "Albarán",
+                "Factura",
+                "Presupuesto"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-002"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 150.0
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 10.5
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 160.5
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C02-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Bloquear",
+              "options": [
+                "Remitir a revisión",
+                "Bloquear"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: Cantidades, Autorización. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C02-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "Solicitar comprobación y rectificación",
+              "options": [
+                "No procede",
+                "Solicitar comprobación y rectificación",
+                "Modificar el original sin autorización"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Cambiar el pedido retrospectivamente",
+                "No procede",
+                "Contrastar con compras y pedir rectificación"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "Solicitar autorización al responsable",
+              "options": [
+                "Solicitar autorización al responsable",
+                "Firmar por otra persona",
+                "No procede"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Registrar otra vez",
+                "No procede",
+                "Bloquear y cotejar registro anterior"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C02-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "VENTAS",
+                "TESORERÍA",
+                "COMPRAS"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-01"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "PENDIENTE",
+                "REVISADO",
+                "CONTABILIZADO"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C02-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo",
+                "Solo personal autorizado"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Canal institucional autorizado",
+                "Red social pública",
+                "Correo personal de un tercero"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Carpeta pública",
+                "Ubicación institucional protegida",
+                "Dispositivo ajeno sin permiso"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C02-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-01/C02"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-002.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "CONTABILIZADO",
+                "PENDIENTE",
+                "REVISADO"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C02-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos",
+                "Dejar todo en Descargas"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Compartir contraseña",
+                "Cerrar o bloquear la sesión",
+                "Dejar sesión abierta"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Separar en la bandeja de incidencias",
+                "Mezclar con los revisados",
+                "Desechar las facturas"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Factura repetida",
+      "supplier": "Brisa Demo",
+      "date": "2027-02-02",
+      "item": "Carpetas",
+      "docs": [
+        [
+          "Pedido",
+          "P-003",
+          "24 × 4.50 €"
+        ],
+        [
+          "Albarán",
+          "A-003",
+          "24 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-003",
+          "24 × 4.50 € | Base 108.00 € | IGIC 7.56 € | Total 115.56 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "Consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-003",
+          "Ya registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C03-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Presupuesto",
+                "Pedido",
+                "Albarán",
+                "Factura"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-003"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 108.0
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 7.56
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 115.56
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C03-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Bloquear",
+              "options": [
+                "Remitir a revisión",
+                "Bloquear"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: Duplicado. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C03-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "No procede",
+                "Solicitar comprobación y rectificación",
+                "Modificar el original sin autorización"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Cambiar el pedido retrospectivamente",
+                "No procede",
+                "Contrastar con compras y pedir rectificación"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Solicitar autorización al responsable",
+                "Firmar por otra persona",
+                "No procede"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "Bloquear y cotejar registro anterior",
+              "options": [
+                "Bloquear y cotejar registro anterior",
+                "Registrar otra vez",
+                "No procede"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C03-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "COMPRAS",
+                "VENTAS",
+                "TESORERÍA"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-02"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "PENDIENTE",
+                "REVISADO",
+                "CONTABILIZADO"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C03-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Solo personal autorizado",
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Canal institucional autorizado",
+                "Red social pública",
+                "Correo personal de un tercero"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Carpeta pública",
+                "Ubicación institucional protegida",
+                "Dispositivo ajeno sin permiso"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C03-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-02/C03"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-003.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "CONTABILIZADO",
+                "PENDIENTE",
+                "REVISADO"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C03-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos",
+                "Dejar todo en Descargas"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Compartir contraseña",
+                "Cerrar o bloquear la sesión",
+                "Dejar sesión abierta"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Desechar las facturas",
+                "Separar en la bandeja de incidencias",
+                "Mezclar con los revisados"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Precio con error",
+      "supplier": "Isla Demo",
+      "date": "2027-02-06",
+      "item": "Etiquetas",
+      "docs": [
+        [
+          "Pedido",
+          "P-004",
+          "20 × 3.25 €"
+        ],
+        [
+          "Albarán",
+          "A-004",
+          "20 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-004",
+          "20 × 3.75 € | Base 75.00 € | IGIC 5.25 € | Total 80.25 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "Consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-004",
+          "No registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C04-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Factura",
+                "Presupuesto",
+                "Pedido",
+                "Albarán"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-004"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 75.0
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 5.25
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 80.25
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C04-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Bloquear",
+              "options": [
+                "Bloquear",
+                "Remitir a revisión"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: Precio. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C04-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "No procede",
+                "Solicitar comprobación y rectificación",
+                "Modificar el original sin autorización"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "Contrastar con compras y pedir rectificación",
+              "options": [
+                "Contrastar con compras y pedir rectificación",
+                "Cambiar el pedido retrospectivamente",
+                "No procede"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Solicitar autorización al responsable",
+                "Firmar por otra persona",
+                "No procede"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Bloquear y cotejar registro anterior",
+                "Registrar otra vez",
+                "No procede"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C04-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "TESORERÍA",
+                "COMPRAS",
+                "VENTAS"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-02"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "REVISADO",
+                "CONTABILIZADO",
+                "PENDIENTE"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C04-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo",
+                "Solo personal autorizado"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Red social pública",
+                "Correo personal de un tercero",
+                "Canal institucional autorizado"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Ubicación institucional protegida",
+                "Dispositivo ajeno sin permiso",
+                "Carpeta pública"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C04-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-02/C04"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-004.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "PENDIENTE",
+                "REVISADO",
+                "CONTABILIZADO"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C04-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Dejar todo en Descargas",
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Dejar sesión abierta",
+                "Compartir contraseña",
+                "Cerrar o bloquear la sesión"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Separar en la bandeja de incidencias",
+                "Mezclar con los revisados",
+                "Desechar las facturas"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Compra de material",
+      "supplier": "Mar Demo",
+      "date": "2027-03-03",
+      "item": "Tóner",
+      "docs": [
+        [
+          "Pedido",
+          "P-005",
+          "3 × 48.00 €"
+        ],
+        [
+          "Albarán",
+          "A-005",
+          "3 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-005",
+          "3 × 48.00 € | Base 144.00 € | IGIC 10.08 € | Total 154.08 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "Consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-005",
+          "No registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C05-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Pedido",
+                "Albarán",
+                "Factura",
+                "Presupuesto"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-005"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 144.0
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 10.08
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 154.08
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C05-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "Sí",
+                "No"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Remitir a revisión",
+              "options": [
+                "Remitir a revisión",
+                "Bloquear"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: ninguna en los controles previstos. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C05-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Modificar el original sin autorización",
+                "No procede",
+                "Solicitar comprobación y rectificación"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Contrastar con compras y pedir rectificación",
+                "Cambiar el pedido retrospectivamente",
+                "No procede"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Firmar por otra persona",
+                "No procede",
+                "Solicitar autorización al responsable"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Bloquear y cotejar registro anterior",
+                "Registrar otra vez",
+                "No procede"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C05-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "COMPRAS",
+                "VENTAS",
+                "TESORERÍA"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-03"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "REVISADO",
+              "options": [
+                "CONTABILIZADO",
+                "PENDIENTE",
+                "REVISADO"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C05-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo",
+                "Solo personal autorizado"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Red social pública",
+                "Correo personal de un tercero",
+                "Canal institucional autorizado"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Dispositivo ajeno sin permiso",
+                "Carpeta pública",
+                "Ubicación institucional protegida"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C05-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-03/C05"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-005.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "REVISADO",
+              "options": [
+                "PENDIENTE",
+                "REVISADO",
+                "CONTABILIZADO"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C05-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos",
+                "Dejar todo en Descargas"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Dejar sesión abierta",
+                "Compartir contraseña",
+                "Cerrar o bloquear la sesión"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Mezclar con los revisados",
+                "Desechar las facturas",
+                "Separar en la bandeja de incidencias"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Exceso de facturación",
+      "supplier": "Roque Demo",
+      "date": "2027-03-11",
+      "item": "Papel",
+      "docs": [
+        [
+          "Pedido",
+          "P-006",
+          "12 × 6.80 €"
+        ],
+        [
+          "Albarán",
+          "A-006",
+          "12 unidades recibidas"
+        ],
+        [
+          "Factura",
+          "F-006",
+          "14 × 6.80 € | Base 95.20 € | IGIC 6.66 € | Total 101.86 €"
+        ],
+        [
+          "Control interno",
+          "Autorización",
+          "Consta"
+        ],
+        [
+          "Registro previo",
+          "Factura F-006",
+          "No registrada"
+        ]
+      ],
+      "tasks": [
+        {
+          "id": "C06-a",
+          "ce": "RA1.a",
+          "title": "Interpretar los documentos",
+          "statement": "Identifica el justificante de compra y extrae sus importes. Comprueba los cálculos de la factura presentada, aunque pueda contener otras incidencias.",
+          "fields": [
+            {
+              "id": "doc",
+              "label": "Justificante de la compra",
+              "kind": "select",
+              "answer": "Factura",
+              "options": [
+                "Pedido",
+                "Albarán",
+                "Factura",
+                "Presupuesto"
+              ]
+            },
+            {
+              "id": "ref",
+              "label": "Número de factura",
+              "kind": "text",
+              "answer": "F-006"
+            },
+            {
+              "id": "base",
+              "label": "Base imponible (€)",
+              "kind": "number",
+              "answer": 95.2
+            },
+            {
+              "id": "igic",
+              "label": "Cuota IGIC (€)",
+              "kind": "number",
+              "answer": 6.66
+            },
+            {
+              "id": "total",
+              "label": "Importe total (€)",
+              "kind": "number",
+              "answer": 101.86
+            }
+          ],
+          "hint": "La factura recoge el importe facturado; la base es unidades facturadas × precio facturado. Redondea la cuota a céntimos.",
+          "feedback": "Pedido y albarán permiten contrastar la factura. El cálculo correcto no garantiza la autorización del registro."
+        },
+        {
+          "id": "C06-b",
+          "ce": "RA1.b",
+          "title": "Verificar el control interno",
+          "statement": "Coteja los documentos del expediente, sin dar por hecho que la factura es válida.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "¿Coinciden pedido, recepción y factura?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "¿Coincide el precio facturado con el pedido?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "¿Consta la autorización?",
+              "kind": "select",
+              "answer": "Sí",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "¿Consta un registro previo?",
+              "kind": "select",
+              "answer": "No",
+              "options": [
+                "No",
+                "Sí"
+              ]
+            },
+            {
+              "id": "decision",
+              "label": "Decisión de control",
+              "kind": "select",
+              "answer": "Bloquear",
+              "options": [
+                "Bloquear",
+                "Remitir a revisión"
+              ]
+            }
+          ],
+          "hint": "Compara cantidades y precios; revisa autorización y duplicados.",
+          "feedback": "Incidencias: Cantidades. La aprobación final corresponde al responsable."
+        },
+        {
+          "id": "C06-c",
+          "ce": "RA1.c",
+          "title": "Tramitar la subsanación",
+          "statement": "Selecciona el tratamiento de cada incidencia. Si no existe, selecciona No procede.",
+          "fields": [
+            {
+              "id": "qty",
+              "label": "Cantidades",
+              "kind": "select",
+              "answer": "Solicitar comprobación y rectificación",
+              "options": [
+                "No procede",
+                "Solicitar comprobación y rectificación",
+                "Modificar el original sin autorización"
+              ]
+            },
+            {
+              "id": "price",
+              "label": "Precio",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Contrastar con compras y pedir rectificación",
+                "Cambiar el pedido retrospectivamente",
+                "No procede"
+              ]
+            },
+            {
+              "id": "auth",
+              "label": "Autorización",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Solicitar autorización al responsable",
+                "Firmar por otra persona",
+                "No procede"
+              ]
+            },
+            {
+              "id": "dup",
+              "label": "Duplicado",
+              "kind": "select",
+              "answer": "No procede",
+              "options": [
+                "Registrar otra vez",
+                "No procede",
+                "Bloquear y cotejar registro anterior"
+              ]
+            }
+          ],
+          "hint": "Nunca alteres un justificante original ni suplantes firmas.",
+          "feedback": "Se conserva la evidencia original y se tramita la incidencia con el responsable o proveedor correspondiente."
+        },
+        {
+          "id": "C06-d",
+          "ce": "RA1.d",
+          "title": "Clasificar el expediente",
+          "statement": "Aplica el cuadro de clasificación de la empresa ficticia: COMPRAS o VENTAS; estados PENDIENTE o REVISADO. Revisado significa sin incidencias en estos controles, no contabilizado.",
+          "fields": [
+            {
+              "id": "class",
+              "label": "Serie documental",
+              "kind": "select",
+              "answer": "COMPRAS",
+              "options": [
+                "TESORERÍA",
+                "COMPRAS",
+                "VENTAS"
+              ]
+            },
+            {
+              "id": "period",
+              "label": "Periodo AAAA-MM",
+              "kind": "text",
+              "answer": "2027-03"
+            },
+            {
+              "id": "status",
+              "label": "Estado",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "PENDIENTE",
+                "REVISADO",
+                "CONTABILIZADO"
+              ]
+            }
+          ],
+          "hint": "El estado depende de los controles, no del importe.",
+          "feedback": "La clasificación permite separar expedientes pendientes de los comprobados."
+        },
+        {
+          "id": "C06-e",
+          "ce": "RA1.e",
+          "title": "Proteger la información",
+          "statement": "Simula las decisiones de seguridad antes de compartir o guardar el expediente.",
+          "fields": [
+            {
+              "id": "access",
+              "label": "Acceso a la documentación",
+              "kind": "select",
+              "answer": "Solo personal autorizado",
+              "options": [
+                "Solo personal autorizado",
+                "Todo el alumnado por enlace público",
+                "Cualquier usuario externo"
+              ]
+            },
+            {
+              "id": "share",
+              "label": "Canal de comunicación",
+              "kind": "select",
+              "answer": "Canal institucional autorizado",
+              "options": [
+                "Canal institucional autorizado",
+                "Red social pública",
+                "Correo personal de un tercero"
+              ]
+            },
+            {
+              "id": "copy",
+              "label": "Copia de respaldo",
+              "kind": "select",
+              "answer": "Ubicación institucional protegida",
+              "options": [
+                "Ubicación institucional protegida",
+                "Dispositivo ajeno sin permiso",
+                "Carpeta pública"
+              ]
+            }
+          ],
+          "hint": "Aplica acceso mínimo y los procedimientos institucionales.",
+          "feedback": "Se comprueban decisiones simuladas; la práctica real requiere supervisión docente."
+        },
+        {
+          "id": "C06-f",
+          "ce": "RA1.f",
+          "title": "Registrar el archivo",
+          "statement": "Introduce la ruta y el nombre del archivo según el procedimiento ficticio: COMPRAS/AAAA-MM/Código de caso y F-NNN.pdf. Los expedientes pendientes permanecen en su ruta con estado pendiente.",
+          "fields": [
+            {
+              "id": "path",
+              "label": "Ruta de archivo",
+              "kind": "text",
+              "answer": "COMPRAS/2027-03/C06"
+            },
+            {
+              "id": "file",
+              "label": "Nombre del archivo",
+              "kind": "text",
+              "answer": "F-006.pdf"
+            },
+            {
+              "id": "index",
+              "label": "Estado del índice",
+              "kind": "select",
+              "answer": "PENDIENTE",
+              "options": [
+                "REVISADO",
+                "CONTABILIZADO",
+                "PENDIENTE"
+              ]
+            }
+          ],
+          "hint": "Usa el periodo del expediente, no el día de realización.",
+          "feedback": "La ruta, el nombre y el estado del índice permiten recuperar la documentación de forma trazable."
+        },
+        {
+          "id": "C06-g",
+          "ce": "RA1.g",
+          "title": "Organizar el espacio digital",
+          "statement": "Al finalizar, aplica el protocolo simulado de cierre del puesto.",
+          "fields": [
+            {
+              "id": "draft",
+              "label": "Borradores temporales",
+              "kind": "select",
+              "answer": "Separar y eliminar solo los prescindibles autorizados",
+              "options": [
+                "Dejar todo en Descargas",
+                "Separar y eliminar solo los prescindibles autorizados",
+                "Eliminar todos los documentos"
+              ]
+            },
+            {
+              "id": "session",
+              "label": "Sesión de trabajo",
+              "kind": "select",
+              "answer": "Cerrar o bloquear la sesión",
+              "options": [
+                "Cerrar o bloquear la sesión",
+                "Dejar sesión abierta",
+                "Compartir contraseña"
+              ]
+            },
+            {
+              "id": "desk",
+              "label": "Documentos pendientes",
+              "kind": "select",
+              "answer": "Separar en la bandeja de incidencias",
+              "options": [
+                "Mezclar con los revisados",
+                "Desechar las facturas",
+                "Separar en la bandeja de incidencias"
+              ]
+            }
+          ],
+          "hint": "Distingue originales, copias y documentos pendientes.",
+          "feedback": "Este ejercicio acredita decisiones en simulación, no la observación directa del orden físico del puesto."
+        }
+      ]
+    }
+  ],
+  "weights": {
+    "RA1.a": 1,
+    "RA1.b": 1,
+    "RA1.c": 1,
+    "RA1.d": 1,
+    "RA1.e": 1,
+    "RA1.f": 1,
+    "RA1.g": 1
+  },
+  "cycle": "CFGM Gestión Administrativa",
+  "instructions": "Contrasta pedido, albarán, factura, autorización y registro previo. Bloquea incidencias y protege los originales. IGIC 7 % como supuesto didáctico. Complementa seguridad y orden mediante observación."
+}
